@@ -1,0 +1,96 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# ===== Tambahan (keamanan & kebersihan repo) =====
+
+# Secrets / environment
+.env
+.env*
+!.env.example
+*.pem
+
+# Android signing & konfigurasi lokal (JANGAN di-push)
+**/android/key.properties
+**/android/local.properties
+*.jks
+*.keystore
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+
+# Hasil build Android / Gradle / Kotlin
+*.apk
+*.aab
+**/android/.gradle/
+**/android/.kotlin/
+**/android/build/
+**/android/app/build/
+**/android/captures/
+**/android/.cxx/
+
+# iOS / macOS build
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/macos/Flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/windows/flutter/ephemeral/
+
+# Node (sisa install tool, bukan bagian app Flutter)
+node_modules/
+
+# Tool AI / editor lokal
+.agents/
+skills-lock.json
+.claude/settings.local.json
+.vscode/
+
+# OS
+Thumbs.db
+desktop.ini

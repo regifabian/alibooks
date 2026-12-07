@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar ikon aplikasi (putih agak abu-abu). -->
+    <color name="ic_launcher_background">#F2F2F2</color>
+    <!-- Sama dengan AppColors.background, agar transisi ke splash Flutter mulus. -->
+    <color name="splash_background">#DDDDDD</color>
+</resources>
