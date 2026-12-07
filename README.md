@@ -7,6 +7,8 @@
 **A simple, friendly bookstore app for Android.**
 Browse books, save your favourites, and order them in just a few taps.
 
+### [⬇️ Download the latest APK](https://github.com/regifabian/alibooks/releases/latest/download/Ali-Books.apk)
+
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
