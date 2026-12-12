@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
 import '../utils/nav_utils.dart';
 import '../models/order_model.dart';
 import '../providers/cart_provider.dart';
+import '../services/address_service.dart';
 import '../services/order_service.dart';
-import '../utils/format_utils.dart';
 import '../widgets/order_widgets.dart';
+import 'transaction_detail_screen.dart';
 
-/// Nomor WhatsApp admin (format internasional untuk wa.me: 0882… → 62882…).
-const String adminWhatsAppNumber = '6288217337350';
-
-/// Halaman setelah user konfirmasi checkout.
-/// 1. Tampil loading sambil pesanan disimpan ke Supabase (status Diproses).
-/// 2. Setelah berhasil, keranjang dikosongkan & detail pesanan ditampilkan.
-/// 3. Tombol WhatsApp → kirim detail pesanan ke admin.
-///    Tombol Selesai → kembali ke halaman sebelum Cart dibuka
-///    (Beranda / Katalog / Wishlist).
+/// Ringkasan pesanan sebelum membayar.
+/// Tombol "Bayar Sekarang":
+/// 1. Server membuat pesanan (Menunggu Pembayaran) + halaman bayar Midtrans.
+/// 2. Keranjang dikosongkan.
+/// 3. Pindah ke Detail Transaksi, yang langsung membuka halaman bayar dan
+///    mengecek statusnya saat user kembali ke app.
 class CheckoutScreen extends StatefulWidget {
   final List<OrderItem> items;
   final double subtotal;
@@ -37,202 +34,95 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  OrderModel? _order;
-  String? _error;
+  bool _isPaying = false;
+
+  /// Alamat utama user. Server memakai alamat yang sama saat membuat pesanan.
+  String _address = 'Memuat alamat...';
 
   @override
   void initState() {
     super.initState();
-    _submit();
+    _loadAddress();
   }
 
-  Future<void> _submit() async {
-    setState(() => _error = null);
+  Future<void> _loadAddress() async {
+    String text;
     try {
-      final results = await Future.wait([
-        OrderService.createOrder(
-          items: widget.items,
-          subtotal: widget.subtotal,
-          deliveryFee: widget.deliveryFee,
-          total: widget.total,
-        ),
-        // Loading minimal sebentar supaya transisinya terasa.
-        Future.delayed(const Duration(milliseconds: 1200)),
-      ]);
+      final addresses = await AddressService.getAddresses();
+      text = addresses.isEmpty
+          ? ''
+          : '${addresses.first.recipientName} (${addresses.first.phone})\n'
+              '${addresses.first.fullAddress}';
+    } catch (e) {
+      debugPrint('Gagal memuat alamat: $e');
+      text = 'Alamat utamamu akan dipakai untuk pengiriman.';
+    }
+    if (mounted) setState(() => _address = text);
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _pay() async {
+    setState(() => _isPaying = true);
+    try {
+      final order = await OrderService.createPayment(widget.items);
       if (!mounted) return;
       AppStateScope.read(context).clearCart();
-      setState(() => _order = results[0] as OrderModel);
-    } catch (e) {
-      debugPrint('Checkout gagal: $e');
-      if (mounted) {
-        setState(() => _error =
-            'Checkout gagal. Periksa koneksi internet lalu coba lagi.');
+
+      // Harga bisa berubah sejak buku dimasukkan ke keranjang. Kalau berbeda,
+      // user melihat total barunya dulu sebelum membayar.
+      final samePrice = order.total == widget.total;
+      if (!samePrice) {
+        _showSnack(
+            'Harga buku berubah. Periksa total terbaru sebelum membayar.');
       }
-    }
-  }
-
-  String _buildWhatsAppMessage(OrderModel order) {
-    final buf = StringBuffer()
-      ..writeln('Halo Admin Ali Books, saya ingin konfirmasi pesanan berikut:')
-      ..writeln()
-      ..writeln('*No. Pesanan:* ${order.orderCode}')
-      ..writeln('*Nama:* ${order.customerUsername}')
-      ..writeln('*Tanggal:* ${formatDateTime(order.createdAt)}')
-      ..writeln()
-      ..writeln('*Detail Pesanan:*');
-    for (int i = 0; i < order.items.length; i++) {
-      final item = order.items[i];
-      buf.writeln('${i + 1}. ${item.title} (${item.quantity} x '
-          '${formatRupiah(item.price)}) = ${formatRupiah(item.totalPrice)}');
-    }
-    buf
-      ..writeln()
-      ..writeln('Subtotal: ${formatRupiah(order.subtotal)}')
-      ..writeln('Fee Delivery: ${formatRupiah(order.deliveryFee)}')
-      ..writeln('*Total: ${formatRupiah(order.total)}*');
-    if (order.shippingAddress.isNotEmpty) {
-      buf
-        ..writeln()
-        ..writeln('*Alamat Pengiriman:*')
-        ..writeln(order.shippingAddress);
-    }
-    buf
-      ..writeln()
-      ..write('Terima kasih.');
-    return buf.toString();
-  }
-
-  Future<void> _openWhatsApp() async {
-    final order = _order;
-    if (order == null) return;
-    final uri = Uri.https('wa.me', '/$adminWhatsAppNumber', {
-      'text': _buildWhatsAppMessage(order),
-    });
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tidak bisa membuka WhatsApp.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      Navigator.pushReplacement(
+        context,
+        noAnimRoute(
+            TransactionDetailScreen(order: order, openPayment: samePrice)),
       );
+    } on OrderException catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      _showSnack(e.message);
     }
   }
-
-  void _finish() => Navigator.pop(context);
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = _order == null && _error == null;
     return PopScope(
-      // Jangan bisa keluar saat pesanan sedang disimpan.
-      canPop: !isLoading,
+      // Jangan bisa keluar saat pesanan sedang dibuat.
+      canPop: !_isPaying,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               PageHeader(
                 title: 'Checkout',
-                // Tombol back hanya saat gagal; setelah berhasil, keluar lewat
-                // tombol "Selesai" di bawah.
-                onBack: _error != null ? _finish : null,
+                onBack: _isPaying ? null : () => Navigator.pop(context),
               ),
               Expanded(
-                child: _order != null
-                    ? _buildSuccess(_order!)
-                    : _error != null
-                        ? _buildError()
-                        : _buildLoading(),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: OrderSummaryCards(
+                    items: widget.items,
+                    shippingAddress: _address,
+                    subtotal: widget.subtotal,
+                    deliveryFee: widget.deliveryFee,
+                    total: widget.total,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        bottomNavigationBar: _order != null ? _buildActions() : null,
-      ),
-    );
-  }
-
-  Widget _buildLoading() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(color: AppColors.primary),
-          const SizedBox(height: 20),
-          Text('Memproses pesananmu...',
-              style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textDark)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildError() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded,
-                size: 64, color: Colors.red.shade400),
-            const SizedBox(height: 16),
-            Text(_error!,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                    fontSize: 13, color: AppColors.textGrey, height: 1.6)),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
-                ),
-                child: Text('Coba Lagi',
-                    style: GoogleFonts.poppins(
-                        fontSize: 15, fontWeight: FontWeight.w600)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSuccess(OrderModel order) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      child: Column(
-        children: [
-          const Icon(Icons.receipt_long_rounded,
-              size: 56, color: AppColors.primary),
-          const SizedBox(height: 8),
-          Text('Detail Pesanan',
-              style: GoogleFonts.poppins(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark)),
-          const SizedBox(height: 4),
-          Text(
-            'Pesananmu sudah tercatat dan menunggu konfirmasi admin. '
-            'Kirim detail pesanan ini lewat WhatsApp untuk melanjutkan '
-            'proses pembayaran.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-                fontSize: 12, color: AppColors.textGrey, height: 1.5),
-          ),
-          const SizedBox(height: 18),
-          OrderDetailBody(order: order),
-        ],
+        bottomNavigationBar: _buildActions(),
       ),
     );
   }
@@ -249,41 +139,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               offset: const Offset(0, -4)),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: _openWhatsApp,
-              icon: const Icon(Icons.chat_rounded, size: 18),
-              label: Text('WhatsApp',
-                  style: GoogleFonts.poppins(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF25D366),
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-            ),
+          Text(
+            'Pembayaran lewat Midtrans: QRIS, e-wallet, atau virtual account.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textGrey),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton(
-              onPressed: _finish,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-              child: Text('Selesai',
-                  style: GoogleFonts.poppins(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
-            ),
+          const SizedBox(height: 10),
+          PrimaryActionButton(
+            label: 'Bayar Sekarang',
+            isLoading: _isPaying,
+            onPressed: _pay,
           ),
         ],
       ),

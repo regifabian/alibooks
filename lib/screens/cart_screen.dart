@@ -348,7 +348,7 @@ class CartScreen extends StatelessWidget {
   }
 
   /// Popup konfirmasi sebelum checkout. Kalau dikonfirmasi, halaman Cart
-  /// diganti halaman Checkout, jadi tombol "Selesai" di sana akan kembali
+  /// diganti halaman Checkout, jadi tombol kembali di sana akan kembali
   /// ke halaman sebelum Cart (Beranda / Katalog / Wishlist).
   Future<void> _confirmCheckout(BuildContext context, AppState state) async {
     final confirm = await showConfirmDialog(

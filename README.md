@@ -20,7 +20,7 @@ Browse books, save your favourites, and order them in just a few taps.
 
 ## ✨ What is Ali Books?
 
-Ali Books is the **customer app** of the Ali Books project. Customers use it to find books, put them in a cart, and send their order to the store. The store then confirms the order through **WhatsApp**.
+Ali Books is the **customer app** of the Ali Books project. Customers use it to find books, put them in a cart, and pay for their order in the app through **Midtrans**.
 
 The Ali Books project has three parts:
 
@@ -42,9 +42,9 @@ All three share **one Supabase database**, so a book added in the admin panel sh
 | 🔎 | **Catalog & search** | Browse all books, filter by category, or search by title and author |
 | ❤️ | **Wishlist** | Save books you like with one tap |
 | 🛒 | **Cart** | Add several books, change quantities, see the total with shipping |
-| 💬 | **Order via WhatsApp** | After checkout, the order is sent to the store on WhatsApp |
+| 💳 | **Pay in the app** | Pay through Midtrans with QRIS, e-wallet or virtual account. The order status updates automatically |
 | 📍 | **Addresses** | Save several shipping addresses and pick a default one |
-| 🧾 | **Order history** | Track each order (processing, completed, cancelled) and cancel while it is still processing |
+| 🧾 | **Order history** | Track each order (waiting for payment, processing, completed, cancelled, expired) and cancel it before it is paid |
 | 👤 | **Editable profile** | Change your photo, username, email and password |
 | 👆 | **Smooth navigation** | Switch tabs with the navbar or simply swipe left and right |
 
@@ -53,7 +53,7 @@ All three share **one Supabase database**, so a book added in the admin panel sh
 ## 🧭 How it works
 
 ```
- Download APK ──► Create account ──► Add address ──► Pick books ──► Checkout ──► Confirm on WhatsApp
+ Download APK ──► Create account ──► Add address ──► Pick books ──► Checkout ──► Pay with Midtrans
 ```
 
 > 💡 An account needs **at least one address** before it can use the cart. The first address you add becomes the default automatically.
@@ -64,7 +64,7 @@ All three share **one Supabase database**, so a book added in the admin panel sh
 
 - **[Flutter](https://flutter.dev)** (Dart SDK `^3.5.0`): the app framework
 - **[Supabase](https://supabase.com)**: login, database and image storage
-- **Google Fonts**, **Iconsax** icons, **image_picker** (profile photo), **url_launcher** (opens WhatsApp)
+- **Google Fonts**, **Iconsax** icons, **image_picker** (profile photo), **url_launcher** (opens the payment page)
 
 ---
 

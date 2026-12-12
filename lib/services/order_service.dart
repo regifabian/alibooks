@@ -1,70 +1,64 @@
-import 'dart:math';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order_model.dart';
 import '../utils/supabase_config.dart';
-import 'address_service.dart';
-import 'auth_service.dart';
 
-/// Checkout & riwayat transaksi (tabel `public.orders`).
-/// User hanya bisa membaca/membuat pesanan miliknya (RLS) dan membatalkan
-/// pesanan yang masih diproses lewat fungsi `cancel_order`.
+/// Error dengan pesan yang siap ditampilkan ke user.
+class OrderException implements Exception {
+  final String message;
+  const OrderException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// Checkout, pembayaran & riwayat transaksi (tabel `public.orders`).
+/// User hanya bisa membaca pesanan miliknya (RLS). Membuat, mengecek, dan
+/// membatalkan pesanan dilakukan Edge Function di server, jadi app tidak bisa
+/// menentukan harga atau menandai pesanan sebagai lunas.
 class OrderService {
   OrderService._();
 
   static String _requireUserId() {
     final id = SupabaseConfig.client.auth.currentUser?.id;
-    if (id == null) throw Exception('Silakan login terlebih dahulu.');
+    if (id == null) {
+      throw const OrderException('Silakan login terlebih dahulu.');
+    }
     return id;
   }
 
-  /// Kode pesanan yang mudah dibaca, mis. AB-261128-4821.
-  static String _generateOrderCode() {
-    final now = DateTime.now();
-    String two(int n) => n.toString().padLeft(2, '0');
-    final date = '${two(now.year % 100)}${two(now.month)}${two(now.day)}';
-    final rand = Random().nextInt(9000) + 1000;
-    return 'AB-$date-$rand';
-  }
-
-  /// Buat pesanan baru berstatus "processing" dari isi keranjang.
-  static Future<OrderModel> createOrder({
-    required List<OrderItem> items,
-    required double subtotal,
-    required double deliveryFee,
-    required double total,
-  }) async {
-    final userId = _requireUserId();
-
-    // Alamat utama user (kalau ada) ikut disimpan sebagai alamat pengiriman.
-    var shippingAddress = '';
+  /// Panggil Edge Function dan ambil pesanan terbaru dari balasannya.
+  static Future<OrderModel> _invoke(
+      String function, Map<String, dynamic> body) async {
+    _requireUserId();
     try {
-      final addresses = await AddressService.getAddresses();
-      if (addresses.isNotEmpty) {
-        final a = addresses.first;
-        shippingAddress =
-            '${a.recipientName} (${a.phone})\n${a.fullAddress}';
-      }
+      final res =
+          await SupabaseConfig.client.functions.invoke(function, body: body);
+      return OrderModel.fromMap(
+          Map<String, dynamic>.from((res.data as Map)['order'] as Map));
+    } on FunctionException catch (e) {
+      // Pesan berbahasa Indonesia dari function: { "error": "..." }.
+      final details = e.details;
+      final message = details is Map ? details['error'] : null;
+      throw OrderException(message is String
+          ? message
+          : 'Server sedang bermasalah. Coba lagi sebentar lagi.');
     } catch (_) {
-      // Alamat opsional — checkout tetap jalan.
+      throw const OrderException(
+          'Tidak bisa terhubung ke server. Periksa koneksi internet kamu.');
     }
-
-    final row = await SupabaseConfig.client
-        .from('orders')
-        .insert({
-          'order_code': _generateOrderCode(),
-          'user_id': userId,
-          'customer_username': AuthService.currentUsername,
-          'customer_email': AuthService.currentUser?.email ?? '',
-          'items': items.map((i) => i.toMap()).toList(),
-          'subtotal': subtotal,
-          'delivery_fee': deliveryFee,
-          'total': total,
-          'shipping_address': shippingAddress,
-          'status': OrderStatus.processing.value,
-        })
-        .select()
-        .single();
-    return OrderModel.fromMap(row);
   }
+
+  /// Buat pesanan "Menunggu Pembayaran" beserta halaman bayar Midtrans.
+  static Future<OrderModel> createPayment(List<OrderItem> items) => _invoke(
+      'create-payment', {'items': items.map((i) => i.toPaymentMap()).toList()});
+
+  /// Cek status pembayaran langsung ke Midtrans.
+  static Future<OrderModel> checkPayment(String orderId) =>
+      _invoke('check-payment', {'order_id': int.parse(orderId)});
+
+  /// Batalkan pesanan (hanya bisa saat belum dibayar).
+  static Future<OrderModel> cancelOrder(String orderId) =>
+      _invoke('cancel-payment', {'order_id': int.parse(orderId)});
 
   /// Semua pesanan milik user, terbaru di atas.
   static Future<List<OrderModel>> getOrders() async {
@@ -74,9 +68,23 @@ class OrderService {
         .select('*')
         .eq('user_id', userId)
         .order('created_at', ascending: false);
-    return (data as List)
+    final orders = (data as List)
         .map((row) => OrderModel.fromMap(row as Map<String, dynamic>))
         .toList();
+
+    // Midtrans tidak memberi tahu server kalau user tidak pernah memilih
+    // metode bayar, jadi pesanan yang lewat batas waktu dicek dari sini.
+    return Future.wait(orders.map((order) async {
+      if (order.status != OrderStatus.pendingPayment ||
+          !order.isPaymentOverdue) {
+        return order;
+      }
+      try {
+        return await checkPayment(order.id);
+      } catch (_) {
+        return order;
+      }
+    }));
   }
 
   /// Ambil satu pesanan (dipakai untuk refresh halaman detail).
@@ -88,13 +96,5 @@ class OrderService {
         .eq('id', id)
         .single();
     return OrderModel.fromMap(row);
-  }
-
-  /// Batalkan pesanan (hanya bisa saat masih diproses).
-  static Future<OrderModel> cancelOrder(String id) async {
-    _requireUserId();
-    final row = await SupabaseConfig.client
-        .rpc('cancel_order', params: {'p_order_id': int.parse(id)});
-    return OrderModel.fromMap(Map<String, dynamic>.from(row as Map));
   }
 }

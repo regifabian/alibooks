@@ -8,7 +8,11 @@ class FaqScreen extends StatelessWidget {
   final List<Map<String, String>> faqItems = const [
     {
       'question': 'Bagaimana cara memesan buku?',
-      'answer': 'Pilih buku di halaman Beranda atau di Catalog untuk menemukan buku lebih banyak, tekan logo Keranjang, lalu buka Cart(logo keranjang di pojok kanan atas), lalu tekan Checkout.',
+      'answer': 'Pilih buku di halaman Beranda atau di Catalog untuk menemukan buku lebih banyak, tekan logo Keranjang, lalu buka Cart(logo keranjang di pojok kanan atas), lalu tekan Checkout dan Bayar Sekarang.',
+    },
+    {
+      'question': 'Bagaimana cara membayar pesanan?',
+      'answer': 'Pembayaran dilakukan lewat Midtrans. Kamu bisa memakai QRIS, e-wallet, atau virtual account. Selesaikan pembayaran dalam 60 menit. Statusnya berubah otomatis setelah pembayaran dikonfirmasi, dan bisa dicek di Transaction History.',
     },
     {
       'question': 'Bagaimana cara mencari buku?',

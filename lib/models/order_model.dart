@@ -1,10 +1,13 @@
 import '../providers/cart_provider.dart';
 
 /// Status pesanan. Nilai [value] sama dengan kolom `orders.status` di Supabase.
+/// [processing] berarti pembayaran sudah dikonfirmasi Midtrans (lunas).
 enum OrderStatus {
+  pendingPayment('pending_payment', 'Menunggu Pembayaran'),
   processing('processing', 'Diproses'),
   completed('completed', 'Selesai'),
-  cancelled('cancelled', 'Dibatalkan');
+  cancelled('cancelled', 'Dibatalkan'),
+  expired('expired', 'Kedaluwarsa');
 
   final String value;
   final String label;
@@ -12,7 +15,8 @@ enum OrderStatus {
 
   static OrderStatus fromValue(String? value) => OrderStatus.values.firstWhere(
         (s) => s.value == value,
-        orElse: () => OrderStatus.processing,
+        // Jangan anggap lunas kalau statusnya tidak dikenal.
+        orElse: () => OrderStatus.pendingPayment,
       );
 }
 
@@ -54,13 +58,11 @@ class OrderItem {
         imagePath: map['image_url']?.toString() ?? '',
       );
 
-  Map<String, dynamic> toMap() => {
+  /// Data yang dikirim ke server saat checkout. Harga tidak dikirim karena
+  /// server selalu memakai harga dari database.
+  Map<String, dynamic> toPaymentMap() => {
         'book_id': bookId,
-        'title': title,
-        'author': author,
-        'price': price,
         'quantity': quantity,
-        'image_url': imagePath,
       };
 }
 
@@ -76,6 +78,12 @@ class OrderModel {
   final OrderStatus status;
   final DateTime createdAt;
 
+  // Data pembayaran Midtrans (null kalau belum ada).
+  final String? paymentUrl;
+  final String? paymentType;
+  final DateTime? paidAt;
+  final DateTime? paymentExpiresAt;
+
   const OrderModel({
     required this.id,
     required this.orderCode,
@@ -87,12 +95,44 @@ class OrderModel {
     required this.shippingAddress,
     required this.status,
     required this.createdAt,
+    this.paymentUrl,
+    this.paymentType,
+    this.paidAt,
+    this.paymentExpiresAt,
   });
 
   int get totalQuantity => items.fold(0, (sum, i) => sum + i.quantity);
 
+  /// Masih bisa dibayar: belum lunas dan batas waktunya belum lewat.
+  bool get canPay =>
+      status == OrderStatus.pendingPayment &&
+      (paymentUrl?.isNotEmpty ?? false) &&
+      !isPaymentOverdue;
+
+  bool get isPaymentOverdue =>
+      paymentExpiresAt != null && DateTime.now().isAfter(paymentExpiresAt!);
+
+  /// Uang masuk setelah pesanan dibatalkan / kedaluwarsa, perlu refund admin.
+  bool get isPaidAfterClosed =>
+      paidAt != null &&
+      (status == OrderStatus.cancelled || status == OrderStatus.expired);
+
+  /// Nama metode bayar yang mudah dibaca.
+  String get paymentTypeLabel => switch (paymentType) {
+        null || '' => '-',
+        'qris' => 'QRIS',
+        'gopay' => 'GoPay',
+        'shopeepay' => 'ShopeePay',
+        'bank_transfer' || 'echannel' || 'permata' => 'Virtual Account',
+        'credit_card' => 'Kartu Kredit/Debit',
+        'cstore' => 'Gerai Retail',
+        final other => other.replaceAll('_', ' '),
+      };
+
   factory OrderModel.fromMap(Map<String, dynamic> map) {
     double num0(String key) => (map[key] as num?)?.toDouble() ?? 0;
+    DateTime? date(String key) =>
+        DateTime.tryParse(map[key]?.toString() ?? '')?.toLocal();
     final rawItems = map['items'];
     return OrderModel(
       id: map['id']?.toString() ?? '',
@@ -108,9 +148,11 @@ class OrderModel {
       total: num0('total'),
       shippingAddress: map['shipping_address']?.toString() ?? '',
       status: OrderStatus.fromValue(map['status']?.toString()),
-      createdAt:
-          DateTime.tryParse(map['created_at']?.toString() ?? '')?.toLocal() ??
-              DateTime.now(),
+      createdAt: date('created_at') ?? DateTime.now(),
+      paymentUrl: map['payment_url']?.toString(),
+      paymentType: map['payment_type']?.toString(),
+      paidAt: date('paid_at'),
+      paymentExpiresAt: date('payment_expires_at'),
     );
   }
 }

@@ -9,7 +9,7 @@ import '../widgets/book_image.dart';
 import '../widgets/order_widgets.dart';
 import 'transaction_detail_screen.dart';
 
-/// Riwayat transaksi user + filter status (Semua / Diproses / Selesai / Dibatalkan).
+/// Riwayat transaksi user + filter status (Semua + setiap [OrderStatus]).
 class TransactionHistoryScreen extends StatefulWidget {
   const TransactionHistoryScreen({super.key});
 

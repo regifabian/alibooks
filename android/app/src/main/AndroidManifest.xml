@@ -45,7 +45,11 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- Membuka link WhatsApp (wa.me) dari halaman Checkout. -->
+        <!-- Membuka halaman pembayaran Midtrans di dalam app (Custom Tabs). -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
+        </intent>
+        <!-- Cadangan: membuka halaman pembayaran di browser. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
