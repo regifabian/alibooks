@@ -97,7 +97,7 @@ class OrderStatusBadge extends StatelessWidget {
   }
 }
 
-/// Kartu putih dengan sudut membulat, dipakai di checkout & detail transaksi.
+/// Kartu putih dengan sudut membulat, dipakai di detail transaksi.
 class InfoCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -365,7 +365,7 @@ class OrderDetailBody extends StatelessWidget {
 }
 
 /// Daftar buku, alamat, dan ringkasan biaya.
-/// Dipakai di halaman Checkout dan Detail Transaksi.
+/// Dipakai di halaman Detail Transaksi.
 class OrderSummaryCards extends StatelessWidget {
   final List<OrderItem> items;
   final String shippingAddress;

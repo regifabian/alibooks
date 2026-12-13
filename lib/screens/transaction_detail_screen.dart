@@ -13,14 +13,7 @@ import '../widgets/app_feedback.dart';
 class TransactionDetailScreen extends StatefulWidget {
   final OrderModel order;
 
-  /// Langsung buka halaman bayar Midtrans (dipakai setelah checkout).
-  final bool openPayment;
-
-  const TransactionDetailScreen({
-    super.key,
-    required this.order,
-    this.openPayment = false,
-  });
+  const TransactionDetailScreen({super.key, required this.order});
 
   @override
   State<TransactionDetailScreen> createState() =>
@@ -37,11 +30,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.openPayment) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openPayment());
-    } else {
-      _refresh();
-    }
+    _refresh();
   }
 
   @override

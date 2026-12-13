@@ -8,9 +8,10 @@ import '../models/book_model.dart';
 import '../widgets/book_image.dart';
 import '../widgets/app_feedback.dart';
 import 'main_shell.dart';
-import 'checkout_screen.dart';
 import 'address_form_screen.dart';
+import 'transaction_detail_screen.dart';
 import '../services/address_service.dart';
+import '../services/order_service.dart';
 
 bool _checkingAddress = false;
 
@@ -81,8 +82,16 @@ Future<void> addBookToCart(BuildContext context, BookModel book,
   showAddedToCartSnack(context, book.title);
 }
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  /// true saat server sedang membuat pesanan.
+  bool _isCheckingOut = false;
 
   String _formatPrice(double price) {
     final parts = price.toInt().toString();
@@ -102,7 +111,7 @@ class CartScreen extends StatelessWidget {
     final cartItems = state.cartItems;
     final isEmpty = cartItems.isEmpty;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: AppColors.background,
       // Bawah tidak dibungkus SafeArea kalau ada bar Total/Checkout,
       // karena bar itu sudah memberi ruang untuk navigasi sistem sendiri.
@@ -166,6 +175,12 @@ class CartScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    // Selama pesanan dibuat, user tidak bisa keluar atau mengubah keranjang.
+    return PopScope(
+      canPop: !_isCheckingOut,
+      child: AbsorbPointer(absorbing: _isCheckingOut, child: scaffold),
     );
   }
 
@@ -347,31 +362,50 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  /// Popup konfirmasi sebelum checkout. Kalau dikonfirmasi, halaman Cart
-  /// diganti halaman Checkout, jadi tombol kembali di sana akan kembali
-  /// ke halaman sebelum Cart (Beranda / Katalog / Wishlist).
-  Future<void> _confirmCheckout(BuildContext context, AppState state) async {
+  /// Popup konfirmasi sebelum checkout. Kalau dikonfirmasi:
+  /// 1. Server membuat pesanan (Menunggu Pembayaran) + halaman bayar Midtrans.
+  /// 2. Keranjang dikosongkan.
+  /// 3. Halaman Cart diganti Detail Transaksi, jadi tombol kembali di sana
+  ///    menuju halaman sebelum Cart (Beranda / Katalog / Wishlist).
+  Future<void> _confirmCheckout(AppState state) async {
+    final total = state.cartTotal;
     final confirm = await showConfirmDialog(
       context,
       icon: Icons.shopping_bag_outlined,
       title: 'Konfirmasi Checkout',
       message: 'Apakah kamu yakin ingin checkout pesanan ini dengan total '
-          '${_formatPrice(state.cartTotal)}?',
+          '${_formatPrice(total)}?',
       cancelLabel: 'Batal',
       confirmLabel: 'Ya, Checkout',
     );
-    if (!confirm || !context.mounted) return;
+    if (!confirm || !mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CheckoutScreen(
-          items: state.cartItems.map(OrderItem.fromCartItem).toList(),
-          subtotal: state.cartSubtotal,
-          deliveryFee: state.deliveryFee,
-          total: state.cartTotal,
-        ),
-      ),
+    setState(() => _isCheckingOut = true);
+    try {
+      final order = await OrderService.createPayment(
+          state.cartItems.map(OrderItem.fromCartItem).toList());
+      if (!mounted) return;
+      state.clearCart();
+
+      // Harga dihitung server, jadi bisa berbeda dari yang ada di keranjang.
+      if (order.total != total) {
+        _showSnack(
+            'Harga buku berubah. Periksa total terbaru sebelum membayar.');
+      }
+      Navigator.pushReplacement(
+        context,
+        noAnimRoute(TransactionDetailScreen(order: order)),
+      );
+    } on OrderException catch (e) {
+      if (!mounted) return;
+      setState(() => _isCheckingOut = false);
+      _showSnack(e.message);
+    }
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -423,7 +457,7 @@ class CartScreen extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => _confirmCheckout(context, state),
+              onPressed: _isCheckingOut ? null : () => _confirmCheckout(state),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.white,
@@ -431,10 +465,17 @@ class CartScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 elevation: 0,
               ),
-              child: Text(
-                'Checkout',
-                style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
+              child: _isCheckingOut
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: AppColors.primary),
+                    )
+                  : Text(
+                      'Checkout',
+                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
             ),
           ),
         ],
