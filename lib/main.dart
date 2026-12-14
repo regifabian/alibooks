@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'constants/app_system_ui.dart';
 import 'constants/app_theme.dart';
 import 'providers/cart_provider.dart';
 import 'screens/splash_screen.dart';
@@ -20,14 +21,7 @@ void main() async {
   // Tampilan layar penuh (edge-to-edge): app digambar sampai ke balik
   // status bar & navigasi sistem, jadi tidak ada strip hitam di bawah.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarDividerColor: Colors.transparent,
-    systemNavigationBarContrastEnforced: false,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(AppSystemUi.light);
   runApp(const AliBooksApp());
 }
 
@@ -42,6 +36,11 @@ class AliBooksApp extends StatelessWidget {
       title: 'Ali Books',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      // Bawaan semua layar. Layar berheader hijau menimpanya sendiri.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppSystemUi.light,
+        child: child!,
+      ),
       home: const SplashScreen(),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_system_ui.dart';
 import '../widgets/bottom_navbar.dart';
 import 'home_screen.dart';
 import 'catalog_screen.dart';
@@ -162,12 +163,7 @@ class _MainShellState extends State<MainShell> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Saat edit profil, layar sampai ke bawah berwarna hijau tua.
-      value: SystemUiOverlayStyle(
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            _navbarHidden ? Brightness.light : Brightness.dark,
-        systemNavigationBarContrastEnforced: false,
-      ),
+      value: _navbarHidden ? AppSystemUi.greenBottom : AppSystemUi.light,
       child: Scaffold(
         backgroundColor: AppColors.background,
         // Navbar mengambang di atas isi tab. Tinggi navbar diteruskan ke tab

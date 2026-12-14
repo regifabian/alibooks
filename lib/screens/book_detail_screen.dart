@@ -1,13 +1,23 @@
+import "dart:math" as math;
+import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_radius.dart";
 import "../constants/app_shadows.dart";
+import "../constants/app_spacing.dart";
+import "../constants/app_system_ui.dart";
 import "../constants/app_text.dart";
 import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../services/book_service.dart";
 import "../utils/nav_utils.dart";
 import "../utils/format_utils.dart";
+import "../widgets/app_badge.dart";
+import "../widgets/app_button.dart";
 import "../widgets/book_image.dart";
+import "../widgets/book_thumb.dart";
+import "../widgets/bottom_action_bar.dart";
+import "../widgets/circle_icon_button.dart";
 import "../widgets/section_header.dart";
 import "../widgets/quantity_stepper.dart";
 import "cart_screen.dart";
@@ -45,144 +55,146 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     final isWishlisted = state.isWishlisted(widget.book.id);
     final total = widget.book.price * _quantity;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          _buildHeader(context, state, isWishlisted),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.book.category,
-                              style: AppText.label(AppColors.leaf),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.book.title,
-                              style: AppText.headline(),
-                            ),
-                            Text(
-                              widget.book.author,
-                              style: AppText.body(AppColors.textGrey),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _buildQuantitySelector(),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  RichText(
-                    text: TextSpan(children: [
-                      TextSpan(
-                        text: formatRupiah(widget.book.price),
-                        style: AppText.title(),
-                      ),
-                      TextSpan(
-                        text: ' /buku',
-                        style: AppText.body(AppColors.textGrey),
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    _getDescription(),
-                    style: AppText.body(),
-                  ),
-                  const SizedBox(height: 20),
-                  SectionHeader(
-                    title: 'Recommend',
-                    onSeeAll: () => MainShell.openTab(context, 1),
-                  ),
-                  _buildRecommendList(),
-                  const SizedBox(height: 16),
-                ],
+    // Ikon status bar putih di atas header hijau.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppSystemUi.greenHeader,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            _buildHeader(context, isWishlisted),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                    top: AppSpacing.xl, bottom: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screen),
+                      child: _buildInfo(context),
+                    ),
+                    _buildRecommendList(),
+                  ],
+                ),
               ),
             ),
-          ),
-          _buildBottomBar(context, state, total),
-        ],
+            _buildBottomBar(context, total),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, AppState state, bool isWishlisted) {
+  Widget _buildInfo(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppBadge(
+                      label: widget.book.category, fg: AppColors.leafText),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(widget.book.title, style: AppText.headline()),
+                  const SizedBox(height: 2),
+                  Text(widget.book.author,
+                      style: AppText.body(AppColors.textGrey)),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _buildQuantitySelector(),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(
+              text: formatRupiah(widget.book.price),
+              style: AppText.title(),
+            ),
+            TextSpan(
+              text: ' /buku',
+              style: AppText.body(AppColors.textGrey),
+            ),
+          ]),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(_getDescription(), style: AppText.body()),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeader(
+          title: 'Recommend',
+          onSeeAll: () => MainShell.openTab(context, 1),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, bool isWishlisted) {
+    // Sampul 55% lebar layar. Di layar pendek dibatasi tingginya supaya
+    // keterangan buku di bawah header tetap kelihatan.
+    final screen = MediaQuery.sizeOf(context);
+    final coverWidth = math
+        .min(screen.width * 0.55,
+            screen.height * 0.36 * AppLayout.coverAspectRatio)
+        .clamp(120.0, 260.0);
+
     return Container(
       width: double.infinity,
-      height: 320,
-      color: AppColors.primary,
+      decoration: const BoxDecoration(
+        gradient: AppColors.boldGradient,
+        borderRadius:
+            BorderRadius.vertical(bottom: Radius.circular(AppRadius.panel)),
+      ),
       child: SafeArea(
         bottom: false,
         child: Stack(
+          alignment: Alignment.topCenter,
           children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 16, bottom: 16),
+            Padding(
+              padding: const EdgeInsets.only(
+                  top: AppSpacing.md, bottom: AppSpacing.xxl),
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.cover),
                   boxShadow: AppShadows.cover,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.cover),
                   child: BookImage(
                     imagePath: widget.book.imagePath,
-                    height: 240,
-                    fit: BoxFit.cover,
+                    width: coverWidth,
+                    height: coverWidth / AppLayout.coverAspectRatio,
                   ),
                 ),
               ),
             ),
             Positioned(
-              top: 8,
-              left: 16,
-              child: GestureDetector(
+              top: AppSpacing.sm,
+              left: AppSpacing.screen,
+              child: CircleIconButton(
+                icon: Icons.arrow_back_ios_new,
+                iconSize: 16,
+                tooltip: 'Kembali',
                 onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: AppShadows.subtle,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
-                ),
               ),
             ),
             Positioned(
-              top: 8,
-              right: 16,
-              child: GestureDetector(
+              top: AppSpacing.sm,
+              right: AppSpacing.screen,
+              child: CircleIconButton(
+                icon: isWishlisted ? Icons.favorite : Icons.favorite_border,
+                tooltip:
+                    isWishlisted ? 'Hapus dari wishlist' : 'Tambah ke wishlist',
+                foreground:
+                    isWishlisted ? AppColors.danger : AppColors.textGrey,
                 onTap: () => toggleWishlistWithFeedback(context, widget.book),
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: AppShadows.subtle,
-                  ),
-                  child: Icon(
-                    isWishlisted ? Icons.favorite : Icons.favorite_border,
-                    size: 18,
-                    color: isWishlisted ? AppColors.danger : AppColors.textGrey,
-                  ),
-                ),
               ),
             ),
           ],
@@ -204,12 +216,17 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   Widget _buildRecommendList() {
     final recommends =
         _allBooks.where((b) => b.id != widget.book.id).take(4).toList();
+    const thumbWidth = 104.0;
+    const shadowSpace = AppSpacing.lg;
     return SizedBox(
-      height: 130,
+      height: thumbWidth / AppLayout.coverAspectRatio + shadowSpace,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // Ruang bawah supaya bayangan sampul tidak terpotong.
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen, 0, AppSpacing.screen, shadowSpace),
         itemCount: recommends.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, index) {
           final book = recommends[index];
           return GestureDetector(
@@ -219,67 +236,34 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 noAnimRoute(BookDetailScreen(book: book)),
               );
             },
-            child: Container(
-              width: 90,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: BookImage(
-                  imagePath: book.imagePath,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
+            child: BookThumb(imagePath: book.imagePath, size: thumbWidth),
           );
         },
       ),
     );
   }
 
-  Widget _buildBottomBar(BuildContext context, AppState state, double total) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 14, 20, bottomBarPadding(context)),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: AppShadows.bar,
-      ),
+  Widget _buildBottomBar(BuildContext context, double total) {
+    return BottomActionBar(
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Total Amount',
-                style: AppText.caption(),
-              ),
-              Text(
-                formatRupiah(total),
-                style: AppText.title(),
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Total Amount', style: AppText.caption()),
+                Text(formatRupiah(total), style: AppText.title()),
+              ],
+            ),
           ),
-          const Spacer(),
-          ElevatedButton.icon(
+          const SizedBox(width: AppSpacing.md),
+          AppButton(
+            label: 'Add to Cart',
+            icon: Icons.shopping_cart_outlined,
+            expand: false,
             onPressed: () =>
                 addBookToCart(context, widget.book, quantity: _quantity),
-            icon: const Icon(Icons.shopping_cart_outlined, size: 18),
-            label: Text(
-              'Add to Cart',
-              style: AppText.button(),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              elevation: 0,
-            ),
           ),
         ],
       ),
