@@ -267,7 +267,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               Expanded(
                 child: AppButton(
                   label: 'Sign In',
-                  variant: AppButtonVariant.onDark,
+                  variant: AppButtonVariant.onDarkAccent,
                   onPressed: () => _switchTo(_AuthPanel.signIn),
                 ),
               ),
@@ -275,7 +275,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               Expanded(
                 child: AppButton(
                   label: 'Sign Up',
-                  variant: AppButtonVariant.onDarkOutline,
+                  variant: AppButtonVariant.onDarkOutlineAccent,
                   onPressed: () => _switchTo(_AuthPanel.signUp),
                 ),
               ),

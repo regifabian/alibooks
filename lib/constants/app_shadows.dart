@@ -40,6 +40,16 @@ class AppShadows {
     ),
   ];
 
+  /// Tombol emas.
+  static final List<BoxShadow> gold = [
+    BoxShadow(
+      color: AppColors.goldDeep.withValues(alpha: 0.35),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+      spreadRadius: -6,
+    ),
+  ];
+
   /// Bar yang menempel di bawah layar.
   static final List<BoxShadow> bar = [_shadow(0.10, 24, -6, -8)];
 }

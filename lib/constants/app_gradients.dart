@@ -27,7 +27,7 @@ class AppGradients {
     end: Alignment.bottomCenter,
     colors: _brandColors,
     // Warna tengah digeser turun supaya tautan di bawah form tetap terbaca.
-    stops: [0, 0.7, 1],
+    stops: [0, 0.82, 1],
   );
 
   /// Tombol utama, pill aktif, tombol keranjang, snackbar.
@@ -54,5 +54,24 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment(1.5, 1),
     colors: [AppColors.dangerDark, AppColors.dangerLight],
+  );
+
+  /// Tombol utama di panel Welcome, Sign In, dan Sign Up.
+  static const LinearGradient gold = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.goldLight, AppColors.gold, AppColors.goldDeep],
+    stops: [0, 0.5, 1],
+  );
+
+  /// Kilap putih tipis di bagian atas, ditumpuk di atas [gold].
+  static final LinearGradient goldShine = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      AppColors.white.withValues(alpha: 0.2),
+      AppColors.white.withValues(alpha: 0),
+    ],
+    stops: const [0, 0.4],
   );
 }

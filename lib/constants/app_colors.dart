@@ -27,6 +27,15 @@ class AppColors {
   /// Pill aktif, tombol sekunder, latar ikon.
   static const Color mint = Color(0xFFDDEFE2);
 
+  // ── Emas (hanya panel Welcome, Sign In, dan Sign Up) ───────────────────
+
+  static const Color goldLight = Color(0xFFF6D88A);
+  static const Color gold = Color(0xFFE3B552);
+  static const Color goldDeep = Color(0xFFC98F2E);
+
+  /// Link emas. [goldLight] kurang kontras di ujung terang panel.
+  static const Color goldLink = Color(0xFFFBE7B0);
+
   // ── Latar ──────────────────────────────────────────────────────────────
 
   /// Latar semua layar.

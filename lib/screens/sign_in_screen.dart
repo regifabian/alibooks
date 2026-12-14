@@ -118,7 +118,7 @@ class _SignInPanelState extends State<SignInPanel> {
           // Tombol Sign In
           AppButton(
             label: 'Sign In',
-            variant: AppButtonVariant.onDark,
+            variant: AppButtonVariant.onDarkAccent,
             isLoading: _isLoading,
             onPressed: _handleSignIn,
           ),
@@ -135,7 +135,7 @@ class _SignInPanelState extends State<SignInPanel> {
                     const TextSpan(text: "Don't have an account? "),
                     TextSpan(
                       text: 'Sign Up',
-                      style: AppText.label(AppColors.white),
+                      style: AppText.label(AppColors.goldLink),
                     ),
                   ],
                 ),

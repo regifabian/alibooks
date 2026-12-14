@@ -78,6 +78,10 @@ class AppText {
   static TextStyle button([Color? color]) =>
       _text(14, FontWeight.w600, color, 1.2);
 
+  /// Teks tombol emas.
+  static TextStyle buttonStrong([Color? color]) =>
+      _text(14, FontWeight.w700, color, 1.2);
+
   static TextStyle badge([Color color = AppColors.textDark]) =>
       _text(11, FontWeight.w600, color, 1.3);
 
