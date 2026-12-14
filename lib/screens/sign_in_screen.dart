@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/pressable.dart';
 import 'main_shell.dart';
 
 /// Kolom hijau berisi form, ditampilkan di dalam [WelcomeScreen].
@@ -126,7 +127,7 @@ class _SignInPanelState extends State<SignInPanel> {
 
           // Link ke Sign Up
           Center(
-            child: GestureDetector(
+            child: Pressable.link(
               onTap: widget.onSwitchToSignUp,
               child: Text.rich(
                 TextSpan(

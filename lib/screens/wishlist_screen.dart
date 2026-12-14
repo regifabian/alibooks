@@ -101,6 +101,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
         final book = state.wishlistItems[index];
         // Klik kartu buku → buka detail buku (sama seperti di katalog).
         return BookRowTile(
+          key: ValueKey(book.id),
           book: book,
           onTap: () => Navigator.push(
               context, noAnimRoute(BookDetailScreen(book: book))),
@@ -109,6 +110,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             iconSize: 22,
             tooltip: 'Hapus dari wishlist',
             foreground: AppColors.danger,
+            pressedForeground: AppColors.dangerLight,
             shadow: false,
             onTap: () => toggleWishlistWithFeedback(context, book),
           ),

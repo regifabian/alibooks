@@ -170,6 +170,7 @@ class _CartScreenState extends State<CartScreen> {
       itemBuilder: (context, index) {
         final item = state.cartItems[index];
         return BookRowTile(
+          key: ValueKey(item.book.id),
           book: item.book,
           topAction: CircleIconButton(
             icon: Icons.close,

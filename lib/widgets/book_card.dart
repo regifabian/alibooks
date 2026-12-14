@@ -13,6 +13,7 @@ import "../screens/book_detail_screen.dart";
 import "app_card.dart";
 import "book_image.dart";
 import "circle_icon_button.dart";
+import "pressable.dart";
 import "../screens/cart_screen.dart";
 
 /// Card buku untuk rak di Beranda dan grid di Katalog.
@@ -29,7 +30,8 @@ class BookCard extends StatelessWidget {
     final state = AppStateScope.of(context);
     final isWishlisted = state.isWishlisted(book.id);
 
-    return GestureDetector(
+    return Pressable.surface(
+      radius: AppRadius.card,
       onTap: () {
         Navigator.push(context, noAnimRoute(BookDetailScreen(book: book)));
       },
@@ -73,6 +75,8 @@ class BookCard extends StatelessWidget {
                           foreground: isWishlisted
                               ? AppColors.danger
                               : AppColors.textGrey,
+                          pressedForeground:
+                              isWishlisted ? AppColors.dangerLight : null,
                           onTap: () =>
                               toggleWishlistWithFeedback(context, book),
                         ),

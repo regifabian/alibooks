@@ -19,6 +19,7 @@ import '../widgets/app_card.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/icon_bubble.dart';
+import '../widgets/pressable.dart';
 import 'faq_screen.dart';
 import 'about_app_screen.dart';
 import 'address_screen.dart';
@@ -371,7 +372,8 @@ class _ProfileScreenState extends State<ProfileScreen>
       image = _avatarPlaceholder();
     }
 
-    return GestureDetector(
+    return Pressable.surface(
+      radius: AppRadius.pill,
       onTap: _editing && !_saving ? _pickAvatar : null,
       child: SizedBox(
         width: 90,
@@ -437,17 +439,20 @@ class _ProfileScreenState extends State<ProfileScreen>
               Semantics(
                 button: true,
                 label: 'Edit profil',
-                child: GestureDetector(
+                child: Pressable(
                   onTap: _startEdit,
-                  child: Container(
+                  builder: (_, pressed) => Container(
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.15),
+                      color: AppColors.white
+                          .withValues(alpha: 0.15 + 0.85 * pressed),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Iconsax.edit_2,
-                        size: 15, color: AppColors.white),
+                    child: Icon(Iconsax.edit_2,
+                        size: 15,
+                        color: Color.lerp(
+                            AppColors.white, AppColors.forest, pressed)),
                   ),
                 ),
               ),
@@ -569,21 +574,26 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppCard(
-            gradient: AppGradients.danger,
-            shadows: AppShadows.danger,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: _buildMenuItem(Icons.logout_rounded, 'Logout',
-                isDestructive: true),
+          Pressable.surface(
+            radius: AppRadius.card,
+            onDanger: true,
+            onTap: _handleLogout,
+            child: AppCard(
+              gradient: AppGradients.danger,
+              shadows: AppShadows.danger,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: _buildMenuRow(Icons.logout_rounded, 'Logout',
+                  isDestructive: true),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String label, {bool isDestructive = false}) {
-    final color = isDestructive ? AppColors.white : AppColors.forest;
-    return GestureDetector(
+  Widget _buildMenuItem(IconData icon, String label) {
+    return Pressable.surface(
+      radius: AppRadius.inner,
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (label == 'Address') {
@@ -594,34 +604,38 @@ class _ProfileScreenState extends State<ProfileScreen>
           Navigator.push(context, noAnimRoute(const FaqScreen()));
         } else if (label == 'About App') {
           Navigator.push(context, noAnimRoute(const AboutAppScreen()));
-        } else if (label == 'Logout') {
-          _handleLogout();
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.card, vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            IconBubble(
-              icon: icon,
-              background: isDestructive
-                  ? AppColors.white.withValues(alpha: 0.18)
-                  : AppColors.mint,
-              foreground: color,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(label,
-                  style: isDestructive
-                      ? AppText.bookTitle(color)
-                      : AppText.bodyStrong(color)),
-            ),
-            Icon(Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: isDestructive ? AppColors.white : AppColors.moss),
-          ],
-        ),
+      child: _buildMenuRow(icon, label),
+    );
+  }
+
+  Widget _buildMenuRow(IconData icon, String label,
+      {bool isDestructive = false}) {
+    final color = isDestructive ? AppColors.white : AppColors.forest;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.card, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          IconBubble(
+            icon: icon,
+            background: isDestructive
+                ? AppColors.white.withValues(alpha: 0.18)
+                : AppColors.mint,
+            foreground: color,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(label,
+                style: isDestructive
+                    ? AppText.bookTitle(color)
+                    : AppText.bodyStrong(color)),
+          ),
+          Icon(Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: isDestructive ? AppColors.white : AppColors.moss),
+        ],
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../constants/app_text.dart';
 import '../widgets/app_card.dart';
 import '../widgets/icon_bubble.dart';
 import '../widgets/page_header.dart';
+import '../widgets/pressable.dart';
 
 class FaqScreen extends StatelessWidget {
   const FaqScreen({super.key});
@@ -73,26 +74,42 @@ class FaqScreen extends StatelessWidget {
   Widget _buildFaqItem(String question, String answer) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: ExpansionTile(
-            // Tanpa garis atas-bawah bawaan saat dibuka.
-            shape: const Border(),
-            collapsedShape: const Border(),
-            iconColor: AppColors.forest,
-            collapsedIconColor: AppColors.forest,
-            tilePadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.card, vertical: AppSpacing.xs),
-            childrenPadding: const EdgeInsets.fromLTRB(
-                AppSpacing.card, 0, AppSpacing.card, AppSpacing.card),
-            leading: const IconBubble(icon: Icons.help_outline_rounded),
-            title: Text(question, style: AppText.bodyStrong(AppColors.forest)),
-            children: [
-              Text(answer, style: AppText.body(AppColors.textGrey)),
-            ],
+      child: Pressable.passive(
+        scale: Pressable.surfaceScale,
+        builder: (_, pressed) => PressOverlay(
+          pressed: pressed,
+          radius: AppRadius.card,
+          child: AppCard(
+            padding: EdgeInsets.zero,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: ExpansionTile(
+                // Tanpa garis atas-bawah bawaan saat dibuka.
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: AppColors.forest,
+                collapsedIconColor: AppColors.forest,
+                tilePadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.card, vertical: AppSpacing.xs),
+                leading: const IconBubble(icon: Icons.help_outline_rounded),
+                title:
+                    Text(question, style: AppText.bodyStrong(AppColors.forest)),
+                children: [
+                  // Hanya pertanyaannya yang bisa diklik.
+                  PressableBarrier(
+                    child: Container(
+                      width: double.infinity,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.card, 0, AppSpacing.card, AppSpacing.card),
+                      child:
+                          Text(answer, style: AppText.body(AppColors.textGrey)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

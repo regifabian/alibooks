@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
+import 'pressable.dart';
 
 /// Judul section dengan tautan "See All".
 class SectionHeader extends StatelessWidget {
@@ -16,7 +17,8 @@ class SectionHeader extends StatelessWidget {
       children: [
         Expanded(child: Text(title, style: AppText.section())),
         if (onSeeAll != null)
-          GestureDetector(
+          Pressable.link(
+            alignment: Alignment.centerRight,
             onTap: onSeeAll,
             behavior: HitTestBehavior.opaque,
             child: Container(

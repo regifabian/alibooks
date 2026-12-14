@@ -10,6 +10,7 @@ import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/icon_bubble.dart';
 import '../widgets/bottom_action_bar.dart';
+import '../widgets/pressable.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
 import '../utils/nav_utils.dart';
@@ -251,7 +252,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   ],
                 ),
                 if (!address.isDefault)
-                  GestureDetector(
+                  Pressable.link(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _setDefault(address),
                     child: Padding(

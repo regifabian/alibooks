@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../models/order_model.dart';
@@ -11,6 +12,7 @@ import '../widgets/choice_pill.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/order_widgets.dart';
 import '../widgets/soft_panel.dart';
+import '../widgets/pressable.dart';
 import 'transaction_detail_screen.dart';
 
 /// Riwayat transaksi user + filter status (Semua + setiap [OrderStatus]).
@@ -160,7 +162,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   Widget _buildOrderCard(OrderModel order) {
     final first = order.items.isNotEmpty ? order.items.first : null;
     final others = order.items.length - 1;
-    return GestureDetector(
+    return Pressable.surface(
+      radius: AppRadius.card,
       onTap: () => _openDetail(order),
       child: AppCard(
         child: Column(

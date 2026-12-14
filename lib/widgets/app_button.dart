@@ -3,7 +3,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_gradients.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_text.dart';
-import 'pressable_scale.dart';
+import 'pressable.dart';
 
 enum AppButtonVariant {
   primary,
@@ -104,9 +104,49 @@ class AppButton extends StatelessWidget {
           ),
       };
 
+  /// Warna selama ditekan.
+  (Color bg, Color fg, Color? border) get _pressedColors => switch (variant) {
+        AppButtonVariant.primary => (
+            AppColors.white,
+            AppColors.forest,
+            AppColors.forest
+          ),
+        AppButtonVariant.secondary => (AppColors.forest, AppColors.mint, null),
+        AppButtonVariant.danger => (
+            AppColors.white,
+            AppColors.dangerText,
+            AppColors.dangerText
+          ),
+        AppButtonVariant.dangerSoft => (
+            AppColors.dangerText,
+            AppColors.white,
+            null
+          ),
+        AppButtonVariant.outline => (AppColors.forest, AppColors.white, null),
+        AppButtonVariant.onDark ||
+        AppButtonVariant.onDarkOutline ||
+        AppButtonVariant.onDarkOutlineAccent =>
+          (AppColors.white, AppColors.forest, null),
+        // Garis tepinya tetap, supaya tidak menyatu dengan panel hijau.
+        AppButtonVariant.onDarkAccent => (
+            AppColors.forest,
+            AppColors.freshLight,
+            AppColors.freshEdge.withValues(alpha: 0.6)
+          ),
+      };
+
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = _colors;
+    return Pressable.passive(
+      enabled: onPressed != null && !isLoading,
+      builder: _buildButton,
+    );
+  }
+
+  Widget _buildButton(BuildContext context, double pressed) {
+    final (bg, normalFg, border) = _colors;
+    final (pressedBg, pressedFg, pressedBorder) = _pressedColors;
+    final fg = Color.lerp(normalFg, pressedFg, pressed)!;
     final gradient = _gradient;
     final fresh = variant == AppButtonVariant.onDarkAccent;
     final side = border == null
@@ -142,48 +182,57 @@ class AppButton extends StatelessWidget {
             ),
           );
 
-    return PressableScale(
-      enabled: enabled,
-      child: Opacity(
-        // Tombol nonaktif dipudarkan; saat loading warnanya tetap.
-        opacity: onPressed == null && !isLoading ? 0.5 : 1,
-        child: Container(
-          width: expand ? double.infinity : null,
-          decoration: fresh
-              ? ShapeDecoration(
-                  shape: const StadiumBorder(), shadows: AppShadows.fresh)
-              : null,
-          child: TextButton(
-            onPressed: enabled ? onPressed : null,
-            style: TextButton.styleFrom(
-              backgroundColor: bg,
-              disabledBackgroundColor: bg,
-              backgroundBuilder: gradient == null
-                  ? null
-                  : (_, __, child) => DecoratedBox(
-                        decoration: BoxDecoration(gradient: gradient),
-                        child: fresh
-                            ? DecoratedBox(
-                                // Garis tepi digambar di sini, karena `side`
-                                // tertutup oleh latar bergradasi.
-                                decoration: ShapeDecoration(
-                                  gradient: AppGradients.freshShine,
-                                  shape: StadiumBorder(side: side),
-                                ),
-                                child: child,
-                              )
-                            : child,
-                      ),
-              tapTargetSize: MaterialTapTargetSize.padded,
-              minimumSize: compact ? const Size(56, 36) : const Size(64, 52),
-              padding: compact
-                  ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-                  : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              shape: const StadiumBorder(),
-              side: side,
+    // Keadaan ditekan digambar sebagai lapisan di atas keadaan normal.
+    final pressedLayer = ShapeDecoration(
+      color: pressedBg.withValues(alpha: pressed),
+      shape: StadiumBorder(
+        side: pressedBorder == null || pressed == 0
+            ? BorderSide.none
+            : BorderSide(
+                color: pressedBorder.withValues(
+                    alpha: pressedBorder.a * pressed),
+                width: fresh ? _borderWidth : 1.5,
+              ),
+      ),
+    );
+
+    return Opacity(
+      // Tombol nonaktif dipudarkan; saat loading warnanya tetap.
+      opacity: onPressed == null && !isLoading ? 0.5 : 1,
+      child: Container(
+        width: expand ? double.infinity : null,
+        decoration: fresh
+            ? ShapeDecoration(
+                shape: const StadiumBorder(), shadows: AppShadows.fresh)
+            : null,
+        child: TextButton(
+          onPressed: enabled ? onPressed : null,
+          style: TextButton.styleFrom(
+            backgroundColor: bg,
+            disabledBackgroundColor: bg,
+            backgroundBuilder: (_, __, child) => DecoratedBox(
+              decoration: BoxDecoration(gradient: gradient),
+              child: DecoratedBox(
+                // Garis tepi digambar di sini, karena `side` tertutup oleh
+                // latar bergradasi.
+                decoration: fresh
+                    ? ShapeDecoration(
+                        gradient: AppGradients.freshShine,
+                        shape: StadiumBorder(side: side),
+                      )
+                    : const BoxDecoration(),
+                child: DecoratedBox(decoration: pressedLayer, child: child),
+              ),
             ),
-            child: content,
+            tapTargetSize: MaterialTapTargetSize.padded,
+            minimumSize: compact ? const Size(56, 36) : const Size(64, 52),
+            padding: compact
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: const StadiumBorder(),
+            side: side,
           ),
+          child: content,
         ),
       ),
     );

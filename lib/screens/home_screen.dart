@@ -212,6 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ChoicePill(
             label: category.name,
             selected: false,
+            swapOnPress: false,
             leading: ClipOval(
               child: SizedBox(
                 width: 28,

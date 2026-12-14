@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_text.dart';
+import 'circle_icon_button.dart';
 
 /// Input teks tanpa garis tepi.
 class AppTextField extends StatefulWidget {
@@ -89,15 +90,16 @@ class _AppTextFieldState extends State<AppTextField> {
             ? null
             : Icon(widget.icon, color: AppColors.textGrey, size: 20),
         suffixIcon: widget.isPassword
-            ? IconButton(
+            ? CircleIconButton(
                 tooltip:
                     _obscure ? 'Tampilkan password' : 'Sembunyikan password',
-                icon: Icon(
-                  _obscure ? Icons.visibility_off : Icons.visibility,
-                  color: AppColors.textGrey,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: _obscure ? Icons.visibility_off : Icons.visibility,
+                size: 36,
+                iconSize: 20,
+                background: Colors.transparent,
+                foreground: AppColors.textGrey,
+                shadow: false,
+                onTap: () => setState(() => _obscure = !_obscure),
               )
             : null,
       ),

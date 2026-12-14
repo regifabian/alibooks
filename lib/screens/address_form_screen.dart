@@ -12,6 +12,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/bottom_action_bar.dart';
 import '../widgets/choice_pill.dart';
+import '../widgets/pressable.dart';
 
 /// Form tambah / edit alamat. Pop dengan `true` kalau berhasil disimpan.
 class AddressFormScreen extends StatefulWidget {
@@ -236,14 +237,17 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                               style: AppText.body(),
                             ),
                           ),
-                          Switch(
-                            value: _isDefault,
-                            activeThumbColor: AppColors.white,
-                            activeTrackColor: AppColors.primary,
-                            // Alamat pertama selalu jadi default.
-                            onChanged: widget.isFirstAddress
-                                ? null
-                                : (v) => setState(() => _isDefault = v),
+                          Pressable.passive(
+                            enabled: !widget.isFirstAddress,
+                            builder: (_, __) => Switch(
+                              value: _isDefault,
+                              activeThumbColor: AppColors.white,
+                              activeTrackColor: AppColors.primary,
+                              // Alamat pertama selalu jadi default.
+                              onChanged: widget.isFirstAddress
+                                  ? null
+                                  : (v) => setState(() => _isDefault = v),
+                            ),
                           ),
                         ],
                       ),

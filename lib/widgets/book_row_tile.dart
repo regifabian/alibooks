@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import '../constants/app_radius.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../models/book_model.dart';
 import '../utils/format_utils.dart';
 import 'app_card.dart';
 import 'book_thumb.dart';
+import 'pressable.dart';
 
 /// Card satu buku berbentuk baris, untuk Wishlist dan Keranjang.
 class BookRowTile extends StatelessWidget {
@@ -27,7 +29,8 @@ class BookRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable.surface(
+      radius: AppRadius.card,
       onTap: onTap,
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),

@@ -7,6 +7,7 @@ import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../utils/nav_utils.dart';
+import 'pressable.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -82,10 +83,11 @@ class _NavItem extends StatelessWidget {
       button: true,
       selected: isActive,
       label: label,
-      child: GestureDetector(
+      child: Pressable(
+        scale: 0.9,
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
+        builder: (_, __) => AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(

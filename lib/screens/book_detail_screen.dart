@@ -21,6 +21,7 @@ import "../widgets/bottom_action_bar.dart";
 import "../widgets/circle_icon_button.dart";
 import "../widgets/section_header.dart";
 import "../widgets/quantity_stepper.dart";
+import "../widgets/pressable.dart";
 import "cart_screen.dart";
 import "main_shell.dart";
 
@@ -196,6 +197,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     isWishlisted ? 'Hapus dari wishlist' : 'Tambah ke wishlist',
                 foreground:
                     isWishlisted ? AppColors.danger : AppColors.textGrey,
+                pressedForeground:
+                    isWishlisted ? AppColors.dangerLight : null,
                 onTap: () => toggleWishlistWithFeedback(context, widget.book),
               ),
             ),
@@ -231,7 +234,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, index) {
           final book = recommends[index];
-          return GestureDetector(
+          return Pressable.surface(
+            radius: AppRadius.thumb,
             onTap: () {
               Navigator.pushReplacement(
                 context,
