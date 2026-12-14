@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_spacing.dart';
+import '../constants/app_system_ui.dart';
 import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_button.dart';
 import 'main_shell.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
@@ -142,14 +146,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       // Layar penuh juga di layar pertama: navigasi sistem transparan,
       // ikonnya terang karena berada di atas kolom hijau.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarDividerColor: Colors.transparent,
-          systemNavigationBarIconBrightness: Brightness.light,
-          systemNavigationBarContrastEnforced: false,
-        ),
+        value: AppSystemUi.greenBottom,
         child: Scaffold(
           backgroundColor: AppColors.background,
           body: LayoutBuilder(
@@ -248,10 +245,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           28, 36, 28, 48 + MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(32),
-          topRight: Radius.circular(32),
-        ),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),
       child: Column(
         children: [
@@ -269,47 +264,23 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           Row(
             children: [
               Expanded(
-                child: _pillButton(
+                child: AppButton(
                   label: 'Sign In',
-                  background: AppColors.leaf,
-                  foreground: AppColors.white,
+                  variant: AppButtonVariant.onDark,
                   onPressed: () => _switchTo(_AuthPanel.signIn),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: _pillButton(
+                child: AppButton(
                   label: 'Sign Up',
-                  background: AppColors.white,
-                  foreground: AppColors.primary,
+                  variant: AppButtonVariant.onDarkOutline,
                   onPressed: () => _switchTo(_AuthPanel.signUp),
                 ),
               ),
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _pillButton({
-    required String label,
-    required Color background,
-    required Color foreground,
-    required VoidCallback onPressed,
-  }) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-        elevation: 0,
-      ),
-      child: Text(
-        label,
-        style: AppText.button(),
       ),
     );
   }

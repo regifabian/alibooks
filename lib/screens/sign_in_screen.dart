@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
 import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_button.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
 import 'main_shell.dart';
 
 /// Kolom hijau berisi form, ditampilkan di dalam [WelcomeScreen].
@@ -22,17 +25,7 @@ class SignInPanel extends StatefulWidget {
 class _SignInPanelState extends State<SignInPanel> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
   bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Listener agar icon hilang saat mengetik
-    _usernameController.addListener(() => setState(() {}));
-    _passwordController.addListener(() => setState(() {}));
-  }
 
   @override
   void dispose() {
@@ -79,10 +72,8 @@ class _SignInPanelState extends State<SignInPanel> {
           24, 32, 24, 36 + MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(32),
-          topRight: Radius.circular(32),
-        ),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,42 +111,15 @@ class _SignInPanelState extends State<SignInPanel> {
             hint: 'Minimal 8 karakter',
             icon: Icons.lock_outline,
             isPassword: true,
-            obscure: _obscurePassword,
-            onToggleObscure: () {
-              setState(() => _obscurePassword = !_obscurePassword);
-            },
           ),
           const SizedBox(height: 28),
 
           // Tombol Sign In
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _handleSignIn,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.leaf,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50),
-                ),
-                elevation: 0,
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(AppColors.white),
-                      ),
-                    )
-                  : Text(
-                      'Sign In',
-                      style: AppText.button(),
-                    ),
-            ),
+          AppButton(
+            label: 'Sign In',
+            variant: AppButtonVariant.onDark,
+            isLoading: _isLoading,
+            onPressed: _handleSignIn,
           ),
           const SizedBox(height: 16),
 
@@ -187,56 +151,17 @@ class _SignInPanelState extends State<SignInPanel> {
     required String hint,
     required IconData icon,
     bool isPassword = false,
-    bool obscure = false,
-    VoidCallback? onToggleObscure,
     TextInputType keyboardType = TextInputType.text,
   }) {
-    final bool isEmpty = controller.text.isEmpty;
-
-    return TextField(
+    return AppTextField(
       controller: controller,
-      obscureText: isPassword ? obscure : false,
+      hint: hint,
+      icon: icon,
       keyboardType: keyboardType,
-      style: AppText.bodyLarge(),
-      // Nonaktifkan context menu (popup cut/copy/paste/mic/emoji)
-      contextMenuBuilder: (context, editableTextState) {
-        return const SizedBox.shrink();
-      },
-      // Nonaktifkan spellcheck toolbar
-      spellCheckConfiguration: const SpellCheckConfiguration.disabled(),
-      // Nonaktifkan magnifier agar tidak memicu toolbar
-      magnifierConfiguration: TextMagnifierConfiguration.disabled,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppText.bodyLarge(AppColors.textGrey),
-        filled: true,
-        fillColor: AppColors.inputBackground,
-        contentPadding: isEmpty
-            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
-            : const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        // Icon hanya tampil saat field kosong
-        prefixIcon: isEmpty
-            ? Icon(
-                icon,
-                color: AppColors.textGrey,
-                size: 20,
-              )
-            : null,
-        suffixIcon: isPassword
-            ? IconButton(
-                icon: Icon(
-                  obscure ? Icons.visibility_off : Icons.visibility,
-                  color: AppColors.textGrey,
-                  size: 20,
-                ),
-                onPressed: onToggleObscure,
-              )
-            : null,
-      ),
+      isPassword: isPassword,
+      onDark: true,
+      // Tanpa popup salin/tempel, pemeriksa ejaan, dan kaca pembesar.
+      textTools: false,
     );
   }
 }
