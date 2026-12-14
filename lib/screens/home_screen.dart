@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
@@ -11,7 +13,11 @@ import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import '../services/book_service.dart';
 import '../utils/nav_utils.dart';
+import '../widgets/app_button.dart';
 import '../widgets/book_card.dart';
+import '../widgets/book_image.dart';
+import '../widgets/choice_pill.dart';
+import '../widgets/section_header.dart';
 import '../widgets/tab_header.dart';
 import 'book_detail_screen.dart';
 import 'main_shell.dart';
@@ -85,24 +91,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildBanner(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.lg),
                       // Bagian Categories hanya tampil kalau ada kategori
                       // yang diset "Tampil di beranda" dari admin.
                       if (_homeCategories.isNotEmpty) ...[
-                        _buildSectionHeader(
-                          'Categories',
-                          () => MainShell.openTab(context, 1),
-                        ),
-                        const SizedBox(height: 12),
+                        _buildSectionHeader('Categories'),
                         _buildCategories(),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: AppSpacing.sm),
                       ],
-                      _buildSectionHeader(
-                        'Recommend',
-                        () => MainShell.openTab(context, 1),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildBookGrid(),
+                      _buildSectionHeader('Recommend'),
+                      _buildBookShelf(),
                     ],
                   ),
                 ),
@@ -120,186 +118,134 @@ class _HomeScreenState extends State<HomeScreen> {
       orElse: () => _books.isNotEmpty ? _books.first : dummyBooks.first,
     );
 
+    const coverWidth = 112.0;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        height: 160,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              left: 20,
-              top: 0,
-              bottom: 0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Pilihan minggu ini',
-                    style: AppText.small(AppColors.white.withValues(alpha: 0.8)),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '1% Lebih Baik\nSetiap Hari',
-                    style: AppText.section(AppColors.white),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        noAnimRoute(BookDetailScreen(book: bannerBook)),
-                      );
-                    },
-                    icon: const Icon(Icons.arrow_forward, size: 14),
-                    label: Text(
-                      'View Book',
-                      style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    iconAlignment: IconAlignment.end,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.white,
-                      foregroundColor: AppColors.textDark,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-                      elevation: 0,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                ],
-              ),
+      // Ruang di atas kartu untuk sampul yang menonjol keluar.
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, 0),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl,
+                AppSpacing.xl + coverWidth + AppSpacing.lg, AppSpacing.xl),
+            decoration: BoxDecoration(
+              gradient: AppColors.boldGradient,
+              borderRadius: BorderRadius.circular(AppRadius.panel),
+              boxShadow: AppShadows.soft,
             ),
-            Positioned(
-              right: 16,
-              top: 12,
-              bottom: 12,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  'alibooks/buku/atomic-habits.png',
-                  width: 100,
-                  fit: BoxFit.contain,
-                  errorBuilder: (ctx, err, stack) => const SizedBox.shrink(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pilihan minggu ini',
+                  style:
+                      AppText.caption(AppColors.white.withValues(alpha: 0.8)),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '1% Lebih Baik\nSetiap Hari',
+                  style: AppText.headline(AppColors.white),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: 'View Book',
+                  icon: Icons.arrow_forward,
+                  iconAtEnd: true,
+                  expand: false,
+                  variant: AppButtonVariant.onDark,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      noAnimRoute(BookDetailScreen(book: bannerBook)),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: AppSpacing.xl,
+            top: -AppSpacing.md,
+            child: IgnorePointer(
+              child: Transform.rotate(
+                angle: -6 * math.pi / 180,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.cover),
+                    boxShadow: AppShadows.cover,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.cover),
+                    child: const BookImage(
+                      imagePath: 'alibooks/buku/atomic-habits.png',
+                      width: coverWidth,
+                      height: coverWidth / AppLayout.coverAspectRatio,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title, VoidCallback onSeeAll) {
+  Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: AppText.section(),
-          ),
-          GestureDetector(
-            onTap: onSeeAll,
-            child: Text(
-              'See All',
-              style: AppText.label(AppColors.primary),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+      child: SectionHeader(
+        title: title,
+        onSeeAll: () => MainShell.openTab(context, 1),
       ),
     );
   }
 
   Widget _buildCategories() {
-    final categories = _homeCategories;
-
-    // Sampai 4 kategori: rata kiri-kanan seperti desain awal.
-    if (categories.length <= 4) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: categories.length == 4
-              ? MainAxisAlignment.spaceBetween
-              : MainAxisAlignment.start,
-          children: [
-            for (final cat in categories)
-              Padding(
-                padding: EdgeInsets.only(
-                    right: categories.length == 4 ? 0 : 18),
-                child: _buildCategoryItem(cat),
+    return ChoicePillRow(
+      children: [
+        for (final category in _homeCategories)
+          ChoicePill(
+            label: category.name,
+            selected: false,
+            leading: ClipOval(
+              child: SizedBox(
+                width: 28,
+                height: 28,
+                child: CategoryIcon(category: category),
               ),
-          ],
-        ),
-      );
-    }
+            ),
+            onTap: () =>
+                MainShell.openTab(context, 1, category: category.name),
+          ),
+      ],
+    );
+  }
 
-    // Lebih dari 4: bisa digeser ke samping.
+  /// Rak buku yang digeser ke samping.
+  Widget _buildBookShelf() {
+    const cardWidth = 160.0;
+    const topSpace = AppSpacing.xs;
+    const shadowSpace = AppSpacing.xl;
+
     return SizedBox(
-      height: 96,
+      height: cardWidth / AppLayout.bookCardAspectRatio +
+          topSpace +
+          shadowSpace,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 18),
-        itemBuilder: (_, i) => _buildCategoryItem(categories[i]),
-      ),
-    );
-  }
-
-  Widget _buildCategoryItem(CategoryModel category) {
-    final label = category.name;
-    return GestureDetector(
-      onTap: () {
-        MainShell.openTab(context, 1, category: category.name);
-      },
-      child: Column(
-        children: [
-          Container(
-            width: 68,
-            height: 68,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: AppShadows.soft,
-            ),
-            child: CategoryIcon(category: category),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: AppText.badge(),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBookGrid() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        // Ruang bawah supaya bayangan card tidak terpotong.
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen, topSpace, AppSpacing.screen, shadowSpace),
         itemCount: _books.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: AppLayout.bookCardAspectRatio,
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+        itemBuilder: (_, index) => SizedBox(
+          width: cardWidth,
+          child: BookCard(book: _books[index]),
         ),
-        itemBuilder: (context, index) {
-          return BookCard(
-            book: _books[index],
-          );
-        },
       ),
     );
   }

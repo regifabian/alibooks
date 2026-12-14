@@ -15,12 +15,16 @@ class ChoicePill extends StatelessWidget {
   /// Ikon kecil di kiri teks.
   final Widget? leading;
 
+  /// true = dipakai di dalam card putih, jadi latarnya diberi warna tipis.
+  final bool onCard;
+
   const ChoicePill({
     super.key,
     required this.label,
     required this.selected,
     required this.onTap,
     this.leading,
+    this.onCard = false,
   });
 
   @override
@@ -35,9 +39,13 @@ class ChoicePill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: AppLayout.minTouch),
             padding: EdgeInsets.fromLTRB(leading == null ? 18 : 8, 8, 18, 8),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.white,
+              color: selected
+                  ? AppColors.primary
+                  : onCard
+                      ? AppColors.cardBackground
+                      : AppColors.white,
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              boxShadow: selected ? null : AppShadows.subtle,
+              boxShadow: selected || onCard ? null : AppShadows.subtle,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

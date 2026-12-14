@@ -1,16 +1,23 @@
 import "package:material_ui/material_ui.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_radius.dart";
 import "../constants/app_shadows.dart";
+import "../constants/app_spacing.dart";
 import "../constants/app_text.dart";
 import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../utils/nav_utils.dart";
 import "../utils/format_utils.dart";
 import "../screens/book_detail_screen.dart";
+import "app_card.dart";
 import "book_image.dart";
+import "circle_icon_button.dart";
 import "../screens/cart_screen.dart";
 
+/// Card buku untuk rak di Beranda dan grid di Katalog.
 class BookCard extends StatelessWidget {
+  static const double _padding = 10;
+
   final BookModel book;
   final VoidCallback? onWishlistToggle;
 
@@ -25,101 +32,88 @@ class BookCard extends StatelessWidget {
       onTap: () {
         Navigator.push(context, noAnimRoute(BookDetailScreen(book: book)));
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppShadows.soft,
-        ),
+      child: AppCard(
+        padding: const EdgeInsets.all(_padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Sampul mengisi sisa tinggi card, jadi teks tidak terpotong
+            // kalau ukuran huruf HP diperbesar.
             Expanded(
-              child: Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
-                    ),
-                    child: Container(
-                      width: double.infinity,
-                      color: AppColors.primary,
-                      child: BookImage(
-                        imagePath: book.imagePath,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: GestureDetector(
-                      onTap: () => toggleWishlistWithFeedback(context, book),
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: AppColors.white.withValues(alpha: 0.85),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          isWishlisted ? Icons.favorite : Icons.favorite_border,
-                          size: 16,
-                          color: isWishlisted ? AppColors.danger : AppColors.textGrey,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    book.title,
-                    style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    book.author,
-                    style: AppText.small(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: AppLayout.coverAspectRatio,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        formatRupiah(book.price),
-                        style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppRadius.cover),
+                          boxShadow: AppShadows.coverSmall,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.cover),
+                          child: BookImage(imagePath: book.imagePath),
+                        ),
                       ),
-                      GestureDetector(
-                        onTap: () => addBookToCart(context, book),
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.shopping_cart_outlined,
-                            size: 14,
-                            color: AppColors.white,
-                          ),
+                      Positioned(
+                        top: 2,
+                        right: 2,
+                        child: CircleIconButton(
+                          icon: isWishlisted
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          tooltip: isWishlisted
+                              ? 'Hapus dari wishlist'
+                              : 'Tambah ke wishlist',
+                          size: 36,
+                          iconSize: 18,
+                          foreground: isWishlisted
+                              ? AppColors.danger
+                              : AppColors.textGrey,
+                          onTap: () =>
+                              toggleWishlistWithFeedback(context, book),
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              book.title,
+              style: AppText.bodyStrong(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              book.author,
+              style: AppText.caption(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(formatRupiah(book.price),
+                        maxLines: 1, style: AppText.price()),
+                  ),
+                ),
+                CircleIconButton(
+                  icon: Icons.shopping_cart_outlined,
+                  tooltip: 'Tambah ke keranjang',
+                  size: 40,
+                  background: AppColors.primary,
+                  foreground: AppColors.white,
+                  shadow: false,
+                  onTap: () => addBookToCart(context, book),
+                ),
+              ],
             ),
           ],
         ),

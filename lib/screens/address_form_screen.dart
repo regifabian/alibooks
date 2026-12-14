@@ -290,6 +290,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   Widget _labelChip(String option) => ChoicePill(
         label: option,
         selected: _label == option,
+        onCard: true,
         onTap: () => setState(() => _label = option),
       );
 

@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
-import '../constants/app_text.dart';
 import '../models/book_model.dart';
 import '../models/category_model.dart';
 import '../services/book_service.dart';
 import '../services/category_service.dart';
 import '../widgets/book_card.dart';
 import '../widgets/tab_header.dart';
+import '../widgets/app_text_field.dart';
 import '../widgets/choice_pill.dart';
+import '../widgets/empty_state.dart';
 import 'main_shell.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -116,26 +119,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
           children: [
             const TabHeader(title: 'Catalog'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
-                style: AppText.bodyLarge(),
-                decoration: InputDecoration(
-                  hintText: 'Search',
-                  hintStyle: AppText.bodyLarge(AppColors.textGrey),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.textGrey, size: 20),
-                  filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50),
-                    borderSide: BorderSide.none,
-                  ),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  boxShadow: AppShadows.subtle,
+                ),
+                child: AppTextField(
+                  controller: _searchController,
+                  hint: 'Search',
+                  icon: Icons.search,
+                  onDark: true,
+                  radius: AppRadius.pill,
+                  onChanged: (value) => setState(() => _searchQuery = value),
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.sm),
             ChoicePillRow(
               children: [
                 for (final cat in catList)
@@ -147,7 +148,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: _isLoading
                   ? const Center(
@@ -155,9 +156,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     )
                   : filtered.isEmpty
                       ? Center(
-                          child: Text(
-                            'Tidak ada buku ditemukan',
-                            style: AppText.bodyLarge(AppColors.textGrey),
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.only(
+                                bottom: MediaQuery.paddingOf(context).bottom),
+                            child: const EmptyState(
+                              icon: Icons.search_off_rounded,
+                              title: 'Tidak ada buku ditemukan',
+                            ),
                           ),
                         )
                       : RefreshIndicator(
