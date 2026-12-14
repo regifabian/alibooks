@@ -26,7 +26,8 @@ class AppGradients {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: _brandColors,
-    // Warna tengah digeser turun supaya tautan di bawah form tetap terbaca.
+    // Warna tengah digeser turun supaya tombol dan tautan di bawah form
+    // tetap jelas terhadap panel.
     stops: [0, 0.82, 1],
   );
 
@@ -57,21 +58,20 @@ class AppGradients {
   );
 
   /// Tombol utama di panel Welcome, Sign In, dan Sign Up.
-  static const LinearGradient gold = LinearGradient(
+  static const LinearGradient fresh = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.goldLight, AppColors.gold, AppColors.goldDeep],
-    stops: [0, 0.5, 1],
+    colors: [AppColors.freshLight, AppColors.fresh],
   );
 
-  /// Kilap putih tipis di bagian atas, ditumpuk di atas [gold].
-  static final LinearGradient goldShine = LinearGradient(
+  /// Kilau putih tipis di bagian atas, ditumpuk di atas [fresh].
+  static final LinearGradient freshShine = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      AppColors.white.withValues(alpha: 0.2),
+      AppColors.white.withValues(alpha: 0.22),
       AppColors.white.withValues(alpha: 0),
     ],
-    stops: const [0, 0.4],
+    stops: const [0, 0.45],
   );
 }

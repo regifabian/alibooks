@@ -135,7 +135,7 @@ class _SignInPanelState extends State<SignInPanel> {
                     const TextSpan(text: "Don't have an account? "),
                     TextSpan(
                       text: 'Sign Up',
-                      style: AppText.label(AppColors.goldLink),
+                      style: AppText.label(AppColors.white),
                     ),
                   ],
                 ),

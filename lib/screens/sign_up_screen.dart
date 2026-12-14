@@ -213,7 +213,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
                     const TextSpan(text: 'Already have an account? '),
                     TextSpan(
                       text: 'Sign In',
-                      style: AppText.label(AppColors.goldLink),
+                      style: AppText.label(AppColors.white),
                     ),
                   ],
                 ),

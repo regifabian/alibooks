@@ -18,10 +18,10 @@ enum AppButtonVariant {
   /// Di atas bidang hijau: garis dan teks putih.
   onDarkOutline,
 
-  /// Emas, untuk aksi utama di panel Welcome, Sign In, dan Sign Up saja.
+  /// Hijau segar, untuk aksi utama di panel Welcome, Sign In, dan Sign Up saja.
   onDarkAccent,
 
-  /// Garis emas, pendamping [onDarkAccent].
+  /// Garis hijau segar, pendamping [onDarkAccent].
   onDarkOutlineAccent,
 }
 
@@ -58,8 +58,14 @@ class AppButton extends StatelessWidget {
   Gradient? get _gradient => switch (variant) {
         AppButtonVariant.primary => AppGradients.brandSubtle,
         AppButtonVariant.danger => AppGradients.dangerUnderText,
-        AppButtonVariant.onDarkAccent => AppGradients.gold,
+        AppButtonVariant.onDarkAccent => AppGradients.fresh,
         _ => null,
+      };
+
+  double get _borderWidth => switch (variant) {
+        AppButtonVariant.onDarkAccent => 1,
+        AppButtonVariant.onDarkOutlineAccent => 1.5,
+        _ => 1.4,
       };
 
   bool get _isAccent =>
@@ -86,11 +92,15 @@ class AppButton extends StatelessWidget {
             AppColors.white,
             AppColors.white.withValues(alpha: 0.8)
           ),
-        AppButtonVariant.onDarkAccent => (AppColors.gold, AppColors.forest, null),
+        AppButtonVariant.onDarkAccent => (
+            AppColors.fresh,
+            AppColors.forest,
+            AppColors.freshEdge.withValues(alpha: 0.6)
+          ),
         AppButtonVariant.onDarkOutlineAccent => (
             AppColors.white.withValues(alpha: 0.08),
             AppColors.white,
-            AppColors.goldLight
+            AppColors.freshLight
           ),
       };
 
@@ -98,7 +108,10 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, border) = _colors;
     final gradient = _gradient;
-    final gold = variant == AppButtonVariant.onDarkAccent;
+    final fresh = variant == AppButtonVariant.onDarkAccent;
+    final side = border == null
+        ? BorderSide.none
+        : BorderSide(color: border, width: _borderWidth);
     final enabled = onPressed != null && !isLoading;
     final iconWidget = icon == null ? null : Icon(icon, size: 18, color: fg);
 
@@ -136,9 +149,9 @@ class AppButton extends StatelessWidget {
         opacity: onPressed == null && !isLoading ? 0.5 : 1,
         child: Container(
           width: expand ? double.infinity : null,
-          decoration: gold
+          decoration: fresh
               ? ShapeDecoration(
-                  shape: const StadiumBorder(), shadows: AppShadows.gold)
+                  shape: const StadiumBorder(), shadows: AppShadows.fresh)
               : null,
           child: TextButton(
             onPressed: enabled ? onPressed : null,
@@ -149,10 +162,14 @@ class AppButton extends StatelessWidget {
                   ? null
                   : (_, __, child) => DecoratedBox(
                         decoration: BoxDecoration(gradient: gradient),
-                        child: gold
+                        child: fresh
                             ? DecoratedBox(
-                                decoration: BoxDecoration(
-                                    gradient: AppGradients.goldShine),
+                                // Garis tepi digambar di sini, karena `side`
+                                // tertutup oleh latar bergradasi.
+                                decoration: ShapeDecoration(
+                                  gradient: AppGradients.freshShine,
+                                  shape: StadiumBorder(side: side),
+                                ),
                                 child: child,
                               )
                             : child,
@@ -163,9 +180,7 @@ class AppButton extends StatelessWidget {
                   ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
                   : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               shape: const StadiumBorder(),
-              side: border == null
-                  ? BorderSide.none
-                  : BorderSide(color: border, width: _isAccent ? 1.5 : 1.4),
+              side: side,
             ),
             child: content,
           ),

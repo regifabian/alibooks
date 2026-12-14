@@ -78,7 +78,7 @@ class AppText {
   static TextStyle button([Color? color]) =>
       _text(14, FontWeight.w600, color, 1.2);
 
-  /// Teks tombol emas.
+  /// Teks tombol di panel Welcome, Sign In, dan Sign Up.
   static TextStyle buttonStrong([Color? color]) =>
       _text(14, FontWeight.w700, color, 1.2);
 

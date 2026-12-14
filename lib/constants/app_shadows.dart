@@ -40,10 +40,10 @@ class AppShadows {
     ),
   ];
 
-  /// Tombol emas.
-  static final List<BoxShadow> gold = [
+  /// Tombol hijau segar.
+  static final List<BoxShadow> fresh = [
     BoxShadow(
-      color: AppColors.goldDeep.withValues(alpha: 0.35),
+      color: AppColors.fresh.withValues(alpha: 0.4),
       blurRadius: 18,
       offset: const Offset(0, 6),
       spreadRadius: -6,
