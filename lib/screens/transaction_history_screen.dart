@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 import '../utils/format_utils.dart';
 import '../utils/nav_utils.dart';
-import '../widgets/book_image.dart';
+import '../widgets/book_thumb.dart';
 import '../widgets/choice_pill.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/order_widgets.dart';
+import '../widgets/soft_panel.dart';
 import 'transaction_detail_screen.dart';
 
 /// Riwayat transaksi user + filter status (Semua + setiap [OrderStatus]).
@@ -129,9 +132,10 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     } else {
       content = ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm,
+            AppSpacing.screen, AppSpacing.xxl),
         itemCount: orders.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, i) => _buildOrderCard(orders[i]),
       );
     }
@@ -147,18 +151,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     // ListView supaya pull-to-refresh tetap bisa dipakai.
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(32, 80, 32, 32),
-      children: [
-        Icon(icon, size: 72, color: AppColors.primary.withValues(alpha: 0.4)),
-        const SizedBox(height: 16),
-        Text(title,
-            textAlign: TextAlign.center,
-            style: AppText.section()),
-        const SizedBox(height: 6),
-        Text(subtitle,
-            textAlign: TextAlign.center,
-            style: AppText.body(AppColors.textGrey)),
-      ],
+      padding: const EdgeInsets.symmetric(vertical: 80),
+      children: [EmptyState(icon: icon, title: title, message: subtitle)],
     );
   }
 
@@ -169,44 +163,32 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     return GestureDetector(
       onTap: () => _openDetail(order),
       child: AppCard(
-        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(order.orderCode,
-                          style: AppText.label()),
+                      Text(order.orderCode, style: AppText.bodyStrong()),
                       Text(formatDateTime(order.createdAt),
-                          style: AppText.small()),
+                          style: AppText.caption()),
                     ],
                   ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 OrderStatusBadge(status: order.status),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(color: AppColors.border, thickness: 1, height: 1),
-            ),
+            const SizedBox(height: AppSpacing.lg),
             if (first != null)
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      width: 44,
-                      height: 58,
-                      color: AppColors.primary,
-                      child: BookImage(
-                          imagePath: first.imagePath, fit: BoxFit.contain),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
+                  BookThumb(imagePath: first.imagePath, size: 48),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,24 +198,26 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.label()),
                         Text('${first.quantity} x ${formatRupiah(first.price)}',
-                            style: AppText.small()),
+                            style: AppText.caption()),
                         if (others > 0)
                           Text('+$others buku lainnya',
-                              style: AppText.badge(AppColors.primary)),
+                              style: AppText.badge(AppColors.leafText)),
                       ],
                     ),
                   ),
                 ],
               ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Total (${order.totalQuantity} buku)',
-                    style: AppText.caption()),
-                Text(formatRupiah(order.total),
-                    style: AppText.bodyStrong()),
-              ],
+            const SizedBox(height: AppSpacing.lg),
+            SoftPanel(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('Total (${order.totalQuantity} buku)',
+                        style: AppText.caption()),
+                  ),
+                  Text(formatRupiah(order.total), style: AppText.price()),
+                ],
+              ),
             ),
           ],
         ),

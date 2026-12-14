@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_spacing.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 import '../widgets/order_widgets.dart';
@@ -141,7 +142,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
                 onRefresh: _refresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
+                      AppSpacing.sm, AppSpacing.screen, AppSpacing.lg),
                   child: OrderDetailBody(order: _order),
                 ),
               ),
@@ -170,7 +172,6 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
           ],
           AppButton(
             label: 'Cek Status Pembayaran',
-            variant: AppButtonVariant.secondary,
             isLoading: _isChecking,
             onPressed: busy ? null : _check,
           ),

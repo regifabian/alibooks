@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../models/order_model.dart';
 import '../utils/format_utils.dart';
 import 'app_badge.dart';
 import 'app_card.dart';
 import 'book_thumb.dart';
+import 'soft_panel.dart';
 import 'summary_row.dart';
 
 export 'app_card.dart';
@@ -145,7 +147,7 @@ class PaymentInfoCard extends StatelessWidget {
     if (content == null) return const SizedBox.shrink();
     final (icon, color, title, text) = content;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,10 +197,11 @@ class OrderDetailBody extends StatelessWidget {
           child: Column(
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(order.orderCode,
-                      style: AppText.bodyStrong()),
+                  Expanded(
+                    child: Text(order.orderCode, style: AppText.bodyStrong()),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
                   OrderStatusBadge(status: order.status),
                 ],
               ),
@@ -209,7 +212,7 @@ class OrderDetailBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         PaymentInfoCard(order: order),
         OrderSummaryCards(
           items: order.items,
@@ -258,18 +261,13 @@ class OrderSummaryCards extends StatelessWidget {
             children: [
               _sectionTitle('Buku yang dibeli (${items.fold(0, (sum, i) => sum + i.quantity)})'),
               for (int i = 0; i < items.length; i++) ...[
-                if (i > 0)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Divider(
-                        color: AppColors.border, thickness: 1, height: 1),
-                  ),
+                if (i > 0) const SizedBox(height: AppSpacing.lg),
                 OrderItemTile(item: items[i]),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +282,7 @@ class OrderSummaryCards extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         AppCard(
           child: Column(
             children: [
@@ -293,15 +291,13 @@ class OrderSummaryCards extends StatelessWidget {
               SummaryRow(
                   label: 'Fee Delivery',
                   value: formatRupiah(deliveryFee)),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child:
-                    Divider(color: AppColors.border, thickness: 1, height: 1),
+              const SizedBox(height: AppSpacing.sm),
+              SoftPanel(
+                child: SummaryRow(
+                    label: 'Total Amount',
+                    value: formatRupiah(total),
+                    bold: true),
               ),
-              SummaryRow(
-                  label: 'Total Amount',
-                  value: formatRupiah(total),
-                  bold: true),
             ],
           ),
         ),
