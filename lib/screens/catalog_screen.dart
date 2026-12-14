@@ -111,6 +111,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const TabHeader(title: 'Catalog'),
@@ -163,7 +164,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           color: AppColors.primary,
                           onRefresh: _fetchBooks,
                           child: GridView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                            padding: EdgeInsets.fromLTRB(
+                                AppSpacing.screen,
+                                AppSpacing.xs,
+                                AppSpacing.screen,
+                                AppSpacing.lg +
+                                    MediaQuery.paddingOf(context).bottom),
                             itemCount: filtered.length,
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,

@@ -45,6 +45,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Header
@@ -67,9 +68,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   Widget _buildEmptyWishlist() {
-    return const Center(
+    return Center(
       child: SingleChildScrollView(
-        child: EmptyState(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: const EmptyState(
           image: 'alibooks/icon/empty-wishlist.webp',
           title: 'Wishlistmu masih kosong',
           message:
@@ -82,8 +85,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
   Widget _buildWishlistItems(AppState state) {
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screen, vertical: AppSpacing.sm),
+      padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm,
+          AppSpacing.screen, AppSpacing.lg + MediaQuery.paddingOf(context).bottom),
       itemCount: state.wishlistItems.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {

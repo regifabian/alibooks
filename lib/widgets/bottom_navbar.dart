@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
+import '../utils/nav_utils.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -28,33 +31,29 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ikon/garis navigasi sistem dibuat terang karena navbar berwarna gelap.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-        systemNavigationBarContrastEnforced: false,
-      ),
+    // Mengambang: jarak di sekelilingnya transparan, isi tab terlihat di baliknya.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg,
+          bottomBarPadding(context) + AppSpacing.sm),
       child: Container(
-        color: AppColors.primary,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (int i = 0; i < _items.length; i++)
-                  _NavItem(
-                    label: _items[i].label,
-                    icon: _items[i].icon,
-                    activeIcon: _items[i].activeIcon,
-                    isActive: currentIndex == i,
-                    onTap: () => onTap(i),
-                  ),
-              ],
-            ),
-          ),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.forest,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          boxShadow: AppShadows.soft,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (int i = 0; i < _items.length; i++)
+              _NavItem(
+                label: _items[i].label,
+                icon: _items[i].icon,
+                activeIcon: _items[i].activeIcon,
+                isActive: currentIndex == i,
+                onTap: () => onTap(i),
+              ),
+          ],
         ),
       ),
     );
@@ -90,11 +89,11 @@ class _NavItem extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(
             horizontal: isActive ? 16 : 12,
-            vertical: 10,
+            vertical: 12,
           ),
           decoration: BoxDecoration(
             color: isActive ? AppColors.mint : Colors.transparent,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: AnimatedSize(
             duration: const Duration(milliseconds: 250),

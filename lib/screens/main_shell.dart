@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../widgets/bottom_navbar.dart';
 import 'home_screen.dart';
@@ -78,8 +79,7 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell>
-    with TickerProviderStateMixin {
+class _MainShellState extends State<MainShell> with TickerProviderStateMixin {
   late final PageController _pageController;
   late final AnimationController _navbarController;
   late final Animation<Offset> _navbarSlide;
@@ -160,30 +160,42 @@ class _MainShellState extends State<MainShell>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: PageView(
-        controller: _pageController,
-        // Saat navbar disembunyikan (edit profil), halaman tidak bisa digeser.
-        physics: _navbarHidden
-            ? const NeverScrollableScrollPhysics()
-            : const PageScrollPhysics(parent: ClampingScrollPhysics()),
-        onPageChanged: (index) => setState(() => _currentIndex = index),
-        children: [for (final page in _pages) _KeepAlivePage(child: page)],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Saat edit profil, layar sampai ke bawah berwarna hijau tua.
+      value: SystemUiOverlayStyle(
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness:
+            _navbarHidden ? Brightness.light : Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
       ),
-      bottomNavigationBar: ClipRect(
-        child: AnimatedBuilder(
-          animation: _navbarVisibility,
-          builder: (context, child) => Align(
-            alignment: Alignment.topCenter,
-            heightFactor: _navbarVisibility.value,
-            child: child,
-          ),
-          child: SlideTransition(
-            position: _navbarSlide,
-            child: BottomNavBar(
-              currentIndex: _currentIndex,
-              onTap: _jumpTo,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        // Navbar mengambang di atas isi tab. Tinggi navbar diteruskan ke tab
+        // sebagai MediaQuery padding bawah.
+        extendBody: true,
+        body: PageView(
+          controller: _pageController,
+          // Saat navbar disembunyikan (edit profil), halaman tidak bisa digeser.
+          physics: _navbarHidden
+              ? const NeverScrollableScrollPhysics()
+              : const PageScrollPhysics(parent: ClampingScrollPhysics()),
+          onPageChanged: (index) => setState(() => _currentIndex = index),
+          children: [for (final page in _pages) _KeepAlivePage(child: page)],
+        ),
+        bottomNavigationBar: ClipRect(
+          child: AnimatedBuilder(
+            animation: _navbarVisibility,
+            builder: (context, child) => Align(
+              alignment: Alignment.topCenter,
+              heightFactor: _navbarVisibility.value,
+              child: child,
+            ),
+            child: SlideTransition(
+              position: _navbarSlide,
+              child: BottomNavBar(
+                currentIndex: _currentIndex,
+                onTap: _jumpTo,
+              ),
             ),
           ),
         ),

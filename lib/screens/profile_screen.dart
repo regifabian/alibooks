@@ -599,7 +599,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget _buildMenu() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+      padding: EdgeInsets.fromLTRB(
+          20, 24, 20, 16 + MediaQuery.paddingOf(context).bottom),
       child: Column(
         children: [
           _buildMenuItem(Icons.location_on_outlined, 'Address'),
