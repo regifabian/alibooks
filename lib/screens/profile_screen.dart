@@ -1,16 +1,22 @@
-import 'dart:typed_data';
 import 'dart:ui' show lerpDouble;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_spacing.dart';
+import '../constants/app_system_ui.dart';
 import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 import '../utils/nav_utils.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_card.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
+import '../widgets/icon_bubble.dart';
 import 'faq_screen.dart';
 import 'about_app_screen.dart';
 import 'address_screen.dart';
@@ -44,8 +50,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
   Uint8List? _pickedAvatar;
   String? _pickedAvatarExt;
 
@@ -272,11 +276,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                 right: 0,
                 child: AnimatedBuilder(
                   animation: _editAnim,
-                  builder: (context, _) => _buildGreenPanel(
-                    t: _editAnim.value,
-                    collapsedHeight: collapsedHeight,
-                    fullHeight: constraints.maxHeight,
-                    topPad: topPad,
+                  // Ikon status bar putih di atas panel hijau.
+                  builder: (context, _) => AnnotatedRegion(
+                    value: AppSystemUi.green,
+                    child: _buildGreenPanel(
+                      t: _editAnim.value,
+                      collapsedHeight: collapsedHeight,
+                      fullHeight: constraints.maxHeight,
+                      topPad: topPad,
+                    ),
                   ),
                 ),
               ),
@@ -295,14 +303,14 @@ class _ProfileScreenState extends State<ProfileScreen>
   }) {
     final height =
         lerpDouble(collapsedHeight, fullHeight.clamp(collapsedHeight, double.infinity), t)!;
-    final radius = Radius.circular(28 * (1 - t));
+    final radius = Radius.circular(AppRadius.panel * (1 - t));
     final fullyOpen = _editing && _editController.isCompleted;
 
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        gradient: AppColors.boldGradient,
         borderRadius: BorderRadius.only(bottomLeft: radius, bottomRight: radius),
       ),
       child: SingleChildScrollView(
@@ -382,10 +390,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                   decoration: BoxDecoration(
                     color: AppColors.mint,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.primary, width: 3),
+                    border: Border.all(color: AppColors.forest, width: 3),
                   ),
                   child: const Icon(Iconsax.camera,
-                      size: 15, color: AppColors.primary),
+                      size: 15, color: AppColors.forest),
                 ),
               ),
             ),
@@ -448,7 +456,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             _email.isEmpty ? 'nama@gmail.com' : _email,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body(AppColors.white.withValues(alpha: 0.75)),
+            style: AppText.body(AppColors.white.withValues(alpha: 0.85)),
           ),
         ],
       ),
@@ -464,7 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           Center(
             child: Text(
               'Ketuk foto untuk mengganti',
-              style: AppText.caption(AppColors.white.withValues(alpha: 0.7)),
+              style: AppText.caption(AppColors.white.withValues(alpha: 0.85)),
             ),
           ),
           const SizedBox(height: 18),
@@ -481,58 +489,30 @@ class _ProfileScreenState extends State<ProfileScreen>
           _field(_passwordCtrl,
               hint: 'Kosongkan jika tidak diganti',
               icon: Icons.lock_outline,
-              obscure: _obscurePassword,
-              onToggleObscure: () =>
-                  setState(() => _obscurePassword = !_obscurePassword)),
+              isPassword: true),
           const SizedBox(height: 14),
           _fieldLabel('Konfirmasi Password'),
           _field(_confirmCtrl,
               hint: 'Ulangi password baru',
               icon: Icons.lock_outline,
-              obscure: _obscureConfirm,
-              onToggleObscure: () =>
-                  setState(() => _obscureConfirm = !_obscureConfirm)),
+              isPassword: true),
           const SizedBox(height: 28),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: AppButton(
+                  label: 'Cancel',
+                  variant: AppButtonVariant.onDarkOutline,
                   onPressed: _saving ? null : _closeEdit,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.dangerText,
-                    backgroundColor: AppColors.dangerSoft,
-                    side: const BorderSide(color: AppColors.danger, width: 1.4),
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50)),
-                  ),
-                  child: _buttonText('Cancel'),
                 ),
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: ElevatedButton(
-                  onPressed: _saving ? null : _save,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.mint,
-                    foregroundColor: AppColors.primary,
-                    disabledBackgroundColor: AppColors.mint.withValues(alpha: 0.6),
-                    elevation: 0,
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50)),
-                  ),
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(AppColors.primary),
-                          ),
-                        )
-                      : _buttonText('Save'),
+                child: AppButton(
+                  label: 'Save',
+                  variant: AppButtonVariant.onDark,
+                  isLoading: _saving,
+                  onPressed: _save,
                 ),
               ),
             ],
@@ -541,13 +521,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       ),
     );
   }
-
-  Widget _buttonText(String text) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(text,
-            maxLines: 1,
-            style: AppText.button()),
-      );
 
   Widget _fieldLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -562,64 +535,53 @@ class _ProfileScreenState extends State<ProfileScreen>
     required String hint,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
-    bool? obscure,
-    VoidCallback? onToggleObscure,
+    bool isPassword = false,
   }) {
-    final isPassword = obscure != null;
-    return TextField(
+    return AppTextField(
       controller: controller,
-      obscureText: obscure ?? false,
+      hint: hint,
+      icon: icon,
       keyboardType: keyboardType,
+      isPassword: isPassword,
       enabled: !_saving,
-      style: AppText.bodyLarge(),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppText.bodyLarge(AppColors.textGrey),
-        filled: true,
-        fillColor: AppColors.inputBackground,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        prefixIcon: Icon(icon, color: AppColors.textGrey, size: 20),
-        suffixIcon: isPassword
-            ? IconButton(
-                icon: Icon(
-                  obscure ? Icons.visibility_off : Icons.visibility,
-                  color: AppColors.textGrey,
-                  size: 20,
-                ),
-                onPressed: onToggleObscure,
-              )
-            : null,
-      ),
+      onDark: true,
     );
   }
 
   Widget _buildMenu() {
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-          20, 24, 20, 16 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xl,
+          AppSpacing.screen, AppSpacing.lg + MediaQuery.paddingOf(context).bottom),
       child: Column(
         children: [
-          _buildMenuItem(Icons.location_on_outlined, 'Address'),
-          const SizedBox(height: 12),
-          _buildMenuItem(Icons.receipt_long_outlined, 'Transaction History'),
-          const SizedBox(height: 12),
-          _buildMenuItem(Icons.help_outline_rounded, 'FAQ'),
-          const SizedBox(height: 12),
-          _buildMenuItem(Icons.info_outline_rounded, 'About App'),
-          const SizedBox(height: 12),
-          _buildMenuItem(Icons.logout_rounded, 'Logout', isDestructive: true),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Column(
+              children: [
+                _buildMenuItem(Icons.location_on_outlined, 'Address'),
+                _buildMenuItem(
+                    Icons.receipt_long_outlined, 'Transaction History'),
+                _buildMenuItem(Icons.help_outline_rounded, 'FAQ'),
+                _buildMenuItem(Icons.info_outline_rounded, 'About App'),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            color: AppColors.dangerSoft,
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: _buildMenuItem(Icons.logout_rounded, 'Logout',
+                isDestructive: true),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildMenuItem(IconData icon, String label, {bool isDestructive = false}) {
-    final color = isDestructive ? AppColors.danger : AppColors.primary;
+    final color = isDestructive ? AppColors.dangerText : AppColors.forest;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (label == 'Address') {
           Navigator.push(context, noAnimRoute(const AddressScreen()));
@@ -633,23 +595,21 @@ class _ProfileScreenState extends State<ProfileScreen>
           _handleLogout();
         }
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppShadows.soft,
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.card, vertical: AppSpacing.sm),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(label,
-                style: AppText.bodyStrong(color)),
+            IconBubble(
+              icon: icon,
+              background: isDestructive ? AppColors.white : AppColors.mint,
+              foreground: color,
             ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(label, style: AppText.bodyStrong(color))),
             if (!isDestructive)
-              Icon(Icons.arrow_forward_ios_rounded, size: 15, color: AppColors.primary.withValues(alpha: 0.5)),
+              const Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: AppColors.moss),
           ],
         ),
       ),
