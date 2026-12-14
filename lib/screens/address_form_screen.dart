@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
 import '../widgets/page_header.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_card.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/bottom_action_bar.dart';
@@ -144,7 +145,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
               child: Form(
                 key: _formKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
+                      AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
                   children: [
                     _card(
                       title: 'Label Alamat',
@@ -156,17 +158,17 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                           ],
                         ),
                         if (_label == 'Other') ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.md),
                           _field(_customLabel, 'Nama label (mis. Kos, Rumah Ortu)'),
                         ],
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     _card(
                       title: 'Kontak Penerima',
                       children: [
                         _field(_name, 'Nama penerima'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         _field(
                           _phone,
                           'Nomor handphone',
@@ -183,14 +185,14 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     _card(
                       title: 'Detail Alamat',
                       children: [
                         _field(_street, 'Nama jalan & nomor (mis. Jl. Pahlawan No. 11)'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         _field(_village, 'Desa / Kelurahan'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
                             Expanded(
@@ -201,7 +203,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                                     LengthLimitingTextInputFormatter(3),
                                   ]),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: _field(_rw, 'RW',
                                   keyboard: TextInputType.number,
@@ -212,18 +214,18 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         _field(_district, 'Kecamatan'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         _field(_regency, 'Kabupaten / Kota'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         _field(_province, 'Provinsi'),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                      decoration: _cardDecoration(),
+                    const SizedBox(height: AppSpacing.md),
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.card, vertical: AppSpacing.sm),
                       child: Row(
                         children: [
                           Expanded(
@@ -263,16 +265,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     );
   }
 
-  BoxDecoration _cardDecoration() => BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      );
-
   Widget _card({required String title, required List<Widget> children}) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: _cardDecoration(),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -280,7 +274,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
             title,
             style: AppText.bodyStrong(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           ...children,
         ],
       ),

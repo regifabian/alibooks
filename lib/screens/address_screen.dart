@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/page_header.dart';
 import '../widgets/app_badge.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_card.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/icon_bubble.dart';
 import '../widgets/bottom_action_bar.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
@@ -145,35 +148,24 @@ class _AddressScreenState extends State<AddressScreen> {
     if (_error != null || _addresses.isEmpty) {
       content = ListView(
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: 80),
         children: [
-          const SizedBox(height: 120),
-          const Icon(Icons.location_off_outlined,
-              size: 64, color: AppColors.textGrey),
-          const SizedBox(height: 16),
-          Text(
-            _error ?? 'Belum ada alamat',
-            textAlign: TextAlign.center,
-            style: AppText.section(),
+          EmptyState(
+            icon: Icons.location_off_outlined,
+            title: _error ?? 'Belum ada alamat',
+            message: _error == null
+                ? 'Tekan tombol "Add New Address" untuk menambahkan alamat pengiriman.'
+                : null,
           ),
-          if (_error == null) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                'Tekan tombol "Add New Address" untuk menambahkan alamat pengiriman.',
-                textAlign: TextAlign.center,
-                style: AppText.body(AppColors.textGrey),
-              ),
-            ),
-          ],
         ],
       );
     } else {
       content = ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm,
+            AppSpacing.screen, AppSpacing.lg),
         itemCount: _addresses.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, i) => _buildAddressCard(_addresses[i]),
       );
     }
@@ -186,22 +178,16 @@ class _AddressScreenState extends State<AddressScreen> {
   }
 
   Widget _buildAddressCard(AddressModel address) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Label & badge default
           Row(
             children: [
-              const Icon(Icons.location_on, color: AppColors.primary, size: 20),
-              const SizedBox(width: 6),
-              Flexible(
+              const IconBubble(icon: Icons.location_on_outlined),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
                 child: Text(
                   address.label,
                   overflow: TextOverflow.ellipsis,
@@ -209,15 +195,15 @@ class _AddressScreenState extends State<AddressScreen> {
                 ),
               ),
               if (address.isDefault) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.sm),
                 const AppBadge(label: 'Default'),
               ],
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           // Nama & nomor HP
-          RichText(
-            text: TextSpan(
+          Text.rich(
+            TextSpan(
               children: [
                 TextSpan(
                   text: address.recipientName,
@@ -230,43 +216,55 @@ class _AddressScreenState extends State<AddressScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           // Alamat
           Text(
             address.fullAddress,
             style: AppText.body(AppColors.textGrey),
           ),
-          const SizedBox(height: 14),
-          const Divider(color: AppColors.border, thickness: 1, height: 1),
-          const SizedBox(height: 12),
-          // Tombol Edit, Delete, Set Default
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => _openForm(address),
-                child: Text(
-                  'Edit',
-                  style: AppText.label(),
+          const SizedBox(height: AppSpacing.sm),
+          // Tombol Edit, Delete, Set Default. Turun baris kalau tidak muat.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppButton(
+                      label: 'Edit',
+                      variant: AppButtonVariant.secondary,
+                      compact: true,
+                      expand: false,
+                      onPressed: () => _openForm(address),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    AppButton(
+                      label: 'Delete',
+                      variant: AppButtonVariant.dangerSoft,
+                      compact: true,
+                      expand: false,
+                      onPressed: () => _delete(address),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 20),
-              GestureDetector(
-                onTap: () => _delete(address),
-                child: Text(
-                  'Delete',
-                  style: AppText.label(AppColors.danger),
-                ),
-              ),
-              const Spacer(),
-              if (!address.isDefault)
-                GestureDetector(
-                  onTap: () => _setDefault(address),
-                  child: Text(
-                    'Set as Default',
-                    style: AppText.label(AppColors.primary),
+                if (!address.isDefault)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _setDefault(address),
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      child: Text(
+                        'Set as Default',
+                        style: AppText.label(AppColors.leafText),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

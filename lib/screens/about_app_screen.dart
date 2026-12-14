@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
+import '../widgets/app_badge.dart';
+import '../widgets/app_card.dart';
+import '../widgets/icon_bubble.dart';
 import '../widgets/page_header.dart';
 
 class AboutAppScreen extends StatelessWidget {
@@ -20,7 +23,8 @@ class AboutAppScreen extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
+                    AppSpacing.sm, AppSpacing.screen, AppSpacing.lg),
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
@@ -64,26 +68,14 @@ class AboutAppScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Text('Ali Books',
           style: AppText.display()),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
-          child: Text('Version 1.1.0',
-            style: AppText.caption(AppColors.textGrey).copyWith(fontWeight: FontWeight.w600)),
-        ),
+        const SizedBox(height: AppSpacing.xs),
+        const AppBadge(label: 'Version 1.1.0'),
       ],
     );
   }
 
   Widget _buildInfoCard(String title, String content) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,20 +90,13 @@ class AboutAppScreen extends StatelessWidget {
   }
 
   Widget _buildDevelopersCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Developers',
             style: AppText.section()),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.xs),
           _buildDeveloperItem('IR', 'IBNU RIZAL KHOIRRU ROKHIM', '23104410023'),
           _buildDeveloperItem('GH', 'GHEAN ANUNO HAFIDZ SANTOSO', '23104410030'),
           _buildDeveloperItem('MF', 'M. REGI FABIAN NASHFI', '23104410037'),
@@ -122,22 +107,24 @@ class AboutAppScreen extends StatelessWidget {
 
   Widget _buildDeveloperItem(String initial, String name, String nim) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Row(
         children: [
           Container(
-            width: 40, height: 40,
-            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+                color: AppColors.primary, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text(initial, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
+            child: Text(initial, style: AppText.label(AppColors.white)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name, style: AppText.label()),
-                Text(nim, style: AppText.small(AppColors.textGrey)),
+                Text(nim, style: AppText.caption()),
               ],
             ),
           ),
@@ -147,20 +134,13 @@ class AboutAppScreen extends StatelessWidget {
   }
 
   Widget _buildContactCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Contact',
             style: AppText.section()),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.xs),
           _buildContactItem(Icons.phone_android_rounded, 'WhatsApp', '088217337350'),
           _buildContactItem(Icons.email_outlined, 'Email', 'alibooks@gmail.com'),
         ],
@@ -170,21 +150,19 @@ class AboutAppScreen extends StatelessWidget {
 
   Widget _buildContactItem(IconData icon, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Row(
         children: [
-          Container(
-            width: 40, height: 40,
-            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-            child: Icon(icon, color: AppColors.white, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: AppText.caption(AppColors.textGrey)),
-              Text(value, style: AppText.label()),
-            ],
+          IconBubble(icon: icon),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppText.caption()),
+                Text(value, style: AppText.label()),
+              ],
+            ),
           ),
         ],
       ),

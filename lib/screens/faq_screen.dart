@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
+import '../widgets/app_card.dart';
+import '../widgets/icon_bubble.dart';
 import '../widgets/page_header.dart';
 
 class FaqScreen extends StatelessWidget {
@@ -51,11 +54,12 @@ class FaqScreen extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
+                    AppSpacing.sm, AppSpacing.screen, AppSpacing.xs),
                 child: Column(
                   children: [
                     for (final item in faqItems)
-                      _buildFaqItem(context, item['question']!, item['answer']!),
+                      _buildFaqItem(item['question']!, item['answer']!),
                   ],
                 ),
               ),
@@ -66,29 +70,30 @@ class FaqScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFaqItem(BuildContext context, String question, String answer) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          iconColor: AppColors.primary,
-          collapsedIconColor: AppColors.primary,
-          leading: const Icon(Icons.help_outline_rounded, color: AppColors.primary, size: 22),
-          title: Text(question,
-            style: AppText.bodyStrong(AppColors.primary)),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Text(answer,
-                style: AppText.body(AppColors.textGrey)),
-            ),
-          ],
+  Widget _buildFaqItem(String question, String answer) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: ExpansionTile(
+            // Tanpa garis atas-bawah bawaan saat dibuka.
+            shape: const Border(),
+            collapsedShape: const Border(),
+            iconColor: AppColors.forest,
+            collapsedIconColor: AppColors.forest,
+            tilePadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.card, vertical: AppSpacing.xs),
+            childrenPadding: const EdgeInsets.fromLTRB(
+                AppSpacing.card, 0, AppSpacing.card, AppSpacing.card),
+            leading: const IconBubble(icon: Icons.help_outline_rounded),
+            title: Text(question, style: AppText.bodyStrong(AppColors.forest)),
+            children: [
+              Text(answer, style: AppText.body(AppColors.textGrey)),
+            ],
+          ),
         ),
       ),
     );

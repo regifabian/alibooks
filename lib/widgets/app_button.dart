@@ -28,6 +28,9 @@ class AppButton extends StatelessWidget {
   final bool iconAtEnd;
   final bool isLoading;
 
+  /// true = pill kecil untuk aksi di dalam card. Area sentuhnya tetap 48 px.
+  final bool compact;
+
   /// true = selebar ruang yang tersedia.
   final bool expand;
 
@@ -39,6 +42,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.iconAtEnd = false,
     this.isLoading = false,
+    this.compact = false,
     this.expand = true,
   });
 
@@ -107,9 +111,11 @@ class AppButton extends StatelessWidget {
             style: TextButton.styleFrom(
               backgroundColor: bg,
               disabledBackgroundColor: bg,
-              minimumSize: const Size(64, 52),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              minimumSize: compact ? const Size(56, 36) : const Size(64, 52),
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                  : const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               shape: const StadiumBorder(),
               side: border == null
                   ? BorderSide.none
