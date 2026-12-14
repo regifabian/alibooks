@@ -13,6 +13,9 @@ class AppColors {
   /// Akhir gradasi, teks kategori.
   static const Color leaf = Color(0xFF2F7A4B);
 
+  /// Teks hijau di atas [mint]. Kontras 5.4:1, [leaf] hanya 4.4:1.
+  static const Color leafText = Color(0xFF256B3E);
+
   /// Aksen kecil.
   static const Color moss = Color(0xFF7DB88A);
 
@@ -51,6 +54,10 @@ class AppColors {
   /// Hapus, logout, hati aktif, error.
   static const Color danger = Color(0xFFD14343);
   static const Color dangerSoft = Color(0xFFFCE8E6);
+
+  /// Teks dan ikon merah di atas [dangerSoft]. Kontras 5.6:1, [danger]
+  /// hanya 3.9:1.
+  static const Color dangerText = Color(0xFFB42318);
 
   /// Perlu perhatian user, mis. pembayaran masuk setelah pesanan ditutup.
   static const Color warning = Color(0xFFB45309);

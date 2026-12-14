@@ -55,7 +55,11 @@ class AppText {
   static TextStyle body([Color color = AppColors.textDark]) =>
       _text(13, FontWeight.w400, color, 1.5);
 
-  /// Judul kecil: nama buku di card, baris menu.
+  /// Judul buku di card dan baris buku.
+  static TextStyle bookTitle([Color color = AppColors.textDark]) =>
+      _text(14, FontWeight.w700, color);
+
+  /// Judul kecil: judul card, baris menu.
   static TextStyle bodyStrong([Color color = AppColors.textDark]) =>
       _text(14, FontWeight.w600, color);
 

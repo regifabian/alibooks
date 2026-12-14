@@ -48,7 +48,7 @@ class AppButton extends StatelessWidget {
         AppButtonVariant.danger => (AppColors.danger, AppColors.white, null),
         AppButtonVariant.dangerSoft => (
             AppColors.dangerSoft,
-            AppColors.danger,
+            AppColors.dangerText,
             null
           ),
         AppButtonVariant.outline => (

@@ -19,6 +19,10 @@ class AppShadows {
   /// Tombol bulat dan elemen kecil.
   static final List<BoxShadow> subtle = [_shadow(0.12, 16, 4, -8)];
 
+  /// Tombol putih di atas sampul. [subtle] terlalu tipis untuk terlihat di
+  /// sampul putih.
+  static final List<BoxShadow> onCover = [_shadow(0.28, 10, 2, 0)];
+
   /// Sampul buku.
   static final List<BoxShadow> cover = [_shadow(0.28, 28, 14, -10)];
 

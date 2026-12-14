@@ -68,6 +68,7 @@ class BookCard extends StatelessWidget {
                               : 'Tambah ke wishlist',
                           size: 36,
                           iconSize: 18,
+                          shadows: AppShadows.onCover,
                           foreground: isWishlisted
                               ? AppColors.danger
                               : AppColors.textGrey,
@@ -83,7 +84,7 @@ class BookCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               book.title,
-              style: AppText.bodyStrong(),
+              style: AppText.bookTitle(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

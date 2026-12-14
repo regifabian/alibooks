@@ -499,7 +499,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: OutlinedButton(
                   onPressed: _saving ? null : _closeEdit,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
+                    foregroundColor: AppColors.dangerText,
                     backgroundColor: AppColors.dangerSoft,
                     side: const BorderSide(color: AppColors.danger, width: 1.4),
                     minimumSize: const Size.fromHeight(50),

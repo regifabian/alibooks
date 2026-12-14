@@ -48,7 +48,7 @@ class BookRowTile extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(book.title, style: AppText.bodyStrong()),
+                              Text(book.title, style: AppText.bookTitle()),
                               const SizedBox(height: 2),
                               Text(book.author, style: AppText.caption()),
                             ],

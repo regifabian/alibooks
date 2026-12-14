@@ -17,6 +17,9 @@ class CircleIconButton extends StatelessWidget {
   final Color foreground;
   final bool shadow;
 
+  /// Pengganti [AppShadows.subtle] kalau latarnya butuh bayangan lebih jelas.
+  final List<BoxShadow>? shadows;
+
   const CircleIconButton({
     super.key,
     required this.icon,
@@ -27,6 +30,7 @@ class CircleIconButton extends StatelessWidget {
     this.background = AppColors.white,
     this.foreground = AppColors.primary,
     this.shadow = true,
+    this.shadows,
   });
 
   @override
@@ -51,7 +55,7 @@ class CircleIconButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: background,
                     shape: BoxShape.circle,
-                    boxShadow: shadow ? AppShadows.subtle : null,
+                    boxShadow: shadow ? shadows ?? AppShadows.subtle : null,
                   ),
                   child: Icon(icon,
                       size: iconSize ?? size * 0.45, color: foreground),

@@ -81,7 +81,7 @@ Future<bool> showConfirmDialog(
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon,
-                    color: destructive ? AppColors.danger : AppColors.forest,
+                    color: destructive ? AppColors.dangerText : AppColors.forest,
                     size: 28),
               ),
               const SizedBox(height: AppSpacing.lg),
