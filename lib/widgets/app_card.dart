@@ -10,11 +10,19 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color color;
 
+  /// Kalau diisi, dipakai menggantikan [color].
+  final Gradient? gradient;
+
+  /// Bawaan: [AppShadows.soft].
+  final List<BoxShadow>? shadows;
+
   const AppCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.card),
     this.color = AppColors.white,
+    this.gradient,
+    this.shadows,
   });
 
   @override
@@ -23,9 +31,10 @@ class AppCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: gradient == null ? color : null,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        boxShadow: AppShadows.soft,
+        boxShadow: shadows ?? AppShadows.soft,
       ),
       child: child,
     );

@@ -143,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Pilihan minggu ini',
                   style:
-                      AppText.caption(AppColors.white.withValues(alpha: 0.8)),
+                      AppText.caption(AppColors.white.withValues(alpha: 0.95)),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(

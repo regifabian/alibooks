@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../widgets/app_badge.dart';
@@ -114,7 +115,7 @@ class AboutAppScreen extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-                color: AppColors.primary, shape: BoxShape.circle),
+                gradient: AppGradients.brandSubtle, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: Text(initial, style: AppText.label(AppColors.white)),
           ),

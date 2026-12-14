@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
@@ -38,7 +39,7 @@ class BottomNavBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
-          color: AppColors.forest,
+          gradient: AppGradients.brandSubtleHorizontal,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           boxShadow: AppShadows.soft,
         ),

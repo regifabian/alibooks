@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_gradients.dart";
 import "../constants/app_radius.dart";
 import "../constants/app_shadows.dart";
 import "../constants/app_spacing.dart";
@@ -109,7 +110,7 @@ class BookCard extends StatelessWidget {
                   icon: Icons.shopping_cart_outlined,
                   tooltip: 'Tambah ke keranjang',
                   size: 40,
-                  background: AppColors.primary,
+                  gradient: AppGradients.brandSubtle,
                   foreground: AppColors.white,
                   shadow: false,
                   onTap: () => addBookToCart(context, book),

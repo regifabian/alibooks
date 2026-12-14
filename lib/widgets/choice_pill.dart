@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
@@ -39,8 +40,9 @@ class ChoicePill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: AppLayout.minTouch),
             padding: EdgeInsets.fromLTRB(leading == null ? 18 : 8, 8, 18, 8),
             decoration: BoxDecoration(
+              gradient: selected ? AppGradients.brandSubtle : null,
               color: selected
-                  ? AppColors.primary
+                  ? null
                   : onCard
                       ? AppColors.cardBackground
                       : AppColors.white,

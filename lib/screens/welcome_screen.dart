@@ -259,7 +259,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           Text(
             'Dari satu halaman, banyak hal bisa berubah. Temukan bukumu dan pesan dengan mudah di Ali Books',
             textAlign: TextAlign.center,
-            style: AppText.bodyLarge(AppColors.white.withValues(alpha: 0.85)),
+            style: AppText.bodyLarge(AppColors.white.withValues(alpha: 0.95)),
           ),
           const SizedBox(height: 36),
           Row(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
 import '../screens/cart_screen.dart';
@@ -43,7 +44,7 @@ class TabHeader extends StatelessWidget {
           CircleIconButton(
             icon: Icons.shopping_cart_outlined,
             tooltip: 'Keranjang',
-            background: AppColors.primary,
+            gradient: AppGradients.brandSubtle,
             foreground: AppColors.white,
             onTap: () => openCart(context),
           ),

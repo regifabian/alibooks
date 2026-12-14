@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_text.dart';
 import 'pressable_scale.dart';
 
@@ -46,6 +47,13 @@ class AppButton extends StatelessWidget {
     this.expand = true,
   });
 
+  /// Latar bergradasi untuk varian berwarna penuh. null = warna polos.
+  Gradient? get _gradient => switch (variant) {
+        AppButtonVariant.primary => AppGradients.brandSubtle,
+        AppButtonVariant.danger => AppGradients.danger,
+        _ => null,
+      };
+
   (Color bg, Color fg, Color? border) get _colors => switch (variant) {
         AppButtonVariant.primary => (AppColors.primary, AppColors.white, null),
         AppButtonVariant.secondary => (AppColors.mint, AppColors.forest, null),
@@ -71,6 +79,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, border) = _colors;
+    final gradient = _gradient;
     final enabled = onPressed != null && !isLoading;
     final iconWidget = icon == null ? null : Icon(icon, size: 18, color: fg);
 
@@ -111,6 +120,12 @@ class AppButton extends StatelessWidget {
             style: TextButton.styleFrom(
               backgroundColor: bg,
               disabledBackgroundColor: bg,
+              backgroundBuilder: gradient == null
+                  ? null
+                  : (_, __, child) => DecoratedBox(
+                        decoration: BoxDecoration(gradient: gradient),
+                        child: child,
+                      ),
               tapTargetSize: MaterialTapTargetSize.padded,
               minimumSize: compact ? const Size(56, 36) : const Size(64, 52),
               padding: compact

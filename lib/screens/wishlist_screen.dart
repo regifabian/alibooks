@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_spacing.dart';
 import '../providers/cart_provider.dart';
 import '../utils/nav_utils.dart';
@@ -108,7 +109,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             icon: Icons.shopping_cart_outlined,
             tooltip: 'Tambah ke keranjang',
             size: 40,
-            background: AppColors.primary,
+            gradient: AppGradients.brandSubtle,
             foreground: AppColors.white,
             shadow: false,
             onTap: () => addBookToCart(context, book),

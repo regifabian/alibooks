@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Gaya teks app. Skala ukuran: 11, 12, 13, 14, 16, 18, 22, 26.
+/// Gaya teks app. Skala ukuran: 11, 12, 13, 14, 16, 18, 20, 22, 26.
 ///
 /// Bricolage Grotesque untuk judul, harga, dan angka besar.
 /// Plus Jakarta Sans untuk teks lain.
@@ -34,7 +34,11 @@ class AppText {
   static TextStyle headline([Color color = AppColors.forest]) =>
       _display(22, color);
 
-  /// Judul layar dan popup.
+  /// Judul popup.
+  static TextStyle dialogTitle([Color color = AppColors.forest]) =>
+      _display(20, color);
+
+  /// Judul layar.
   static TextStyle title([Color color = AppColors.forest]) =>
       _display(18, color);
 
@@ -55,7 +59,7 @@ class AppText {
   static TextStyle body([Color color = AppColors.textDark]) =>
       _text(13, FontWeight.w400, color, 1.5);
 
-  /// Judul buku di card dan baris buku.
+  /// Judul buku di card dan baris buku, dan label tebal di atas warna.
   static TextStyle bookTitle([Color color = AppColors.textDark]) =>
       _text(14, FontWeight.w700, color);
 

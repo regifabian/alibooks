@@ -170,13 +170,24 @@ class AppState extends ChangeNotifier {
   }
 }
 
-/// Toggle wishlist dari tombol hati + tampilkan pesan kalau gagal tersimpan
-/// (mis. belum login, offline, atau tabel wishlists belum dibuat).
+/// Toggle wishlist dari tombol hati, lalu tampilkan hasilnya. Gagal tersimpan
+/// mis. karena belum login, offline, atau tabel wishlists belum dibuat.
 Future<void> toggleWishlistWithFeedback(
     BuildContext context, BookModel book) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final ok = await AppStateScope.read(context).toggleWishlist(book);
-  if (!ok) {
+  final state = AppStateScope.read(context);
+  final adding = !state.isWishlisted(book.id);
+  final ok = await state.toggleWishlist(book);
+  if (ok) {
+    showAppSnackOn(
+      messenger,
+      adding
+          ? 'Buku "${book.title}" ditambahkan ke wishlist'
+          : 'Buku "${book.title}" dihapus dari wishlist',
+      type: AppSnackType.success,
+      icon: adding ? Icons.favorite : Icons.favorite_border,
+    );
+  } else {
     showAppSnackOn(
       messenger,
       'Gagal menyimpan wishlist. Periksa koneksi lalu coba lagi.',

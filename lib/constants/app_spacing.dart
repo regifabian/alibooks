@@ -10,6 +10,9 @@ class AppSpacing {
   /// Jarak isi ke tepi kiri-kanan layar.
   static const double screen = xl;
 
+  /// Padding isi popup.
+  static const double dialog = 24;
+
   /// Padding isi card.
   static const double card = lg;
 }

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
+import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_system_ui.dart';
 import '../constants/app_text.dart';
@@ -457,7 +458,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             _email.isEmpty ? 'nama@gmail.com' : _email,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body(AppColors.white.withValues(alpha: 0.85)),
+            style: AppText.body(AppColors.white.withValues(alpha: 0.95)),
           ),
         ],
       ),
@@ -473,7 +474,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           Center(
             child: Text(
               'Ketuk foto untuk mengganti',
-              style: AppText.caption(AppColors.white.withValues(alpha: 0.85)),
+              style: AppText.caption(AppColors.white.withValues(alpha: 0.95)),
             ),
           ),
           const SizedBox(height: 18),
@@ -569,7 +570,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           const SizedBox(height: AppSpacing.md),
           AppCard(
-            color: AppColors.dangerSoft,
+            gradient: AppGradients.danger,
+            shadows: AppShadows.danger,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: _buildMenuItem(Icons.logout_rounded, 'Logout',
                 isDestructive: true),
@@ -580,7 +582,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildMenuItem(IconData icon, String label, {bool isDestructive = false}) {
-    final color = isDestructive ? AppColors.dangerText : AppColors.forest;
+    final color = isDestructive ? AppColors.white : AppColors.forest;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -603,14 +605,21 @@ class _ProfileScreenState extends State<ProfileScreen>
           children: [
             IconBubble(
               icon: icon,
-              background: isDestructive ? AppColors.white : AppColors.mint,
+              background: isDestructive
+                  ? AppColors.white.withValues(alpha: 0.18)
+                  : AppColors.mint,
               foreground: color,
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(child: Text(label, style: AppText.bodyStrong(color))),
-            if (!isDestructive)
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.moss),
+            Expanded(
+              child: Text(label,
+                  style: isDestructive
+                      ? AppText.bookTitle(color)
+                      : AppText.bodyStrong(color)),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: isDestructive ? AppColors.white : AppColors.moss),
           ],
         ),
       ),

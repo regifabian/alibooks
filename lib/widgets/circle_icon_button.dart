@@ -14,6 +14,9 @@ class CircleIconButton extends StatelessWidget {
   final double size;
   final double? iconSize;
   final Color background;
+
+  /// Kalau diisi, dipakai menggantikan [background].
+  final Gradient? gradient;
   final Color foreground;
   final bool shadow;
 
@@ -28,6 +31,7 @@ class CircleIconButton extends StatelessWidget {
     this.size = AppLayout.minTouch,
     this.iconSize,
     this.background = AppColors.white,
+    this.gradient,
     this.foreground = AppColors.primary,
     this.shadow = true,
     this.shadows,
@@ -53,7 +57,8 @@ class CircleIconButton extends StatelessWidget {
                   width: size,
                   height: size,
                   decoration: BoxDecoration(
-                    color: background,
+                    color: gradient == null ? background : null,
+                    gradient: gradient,
                     shape: BoxShape.circle,
                     boxShadow: shadow ? shadows ?? AppShadows.subtle : null,
                   ),

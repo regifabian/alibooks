@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'app_colors.dart';
 
 /// Bayangan lembut bertinta hijau (`AppColors.forest`), bukan hitam.
 class AppShadows {
@@ -28,6 +29,16 @@ class AppShadows {
 
   /// Sampul di dalam card kecil.
   static final List<BoxShadow> coverSmall = [_shadow(0.28, 14, 7, -5)];
+
+  /// Elemen merah penuh.
+  static final List<BoxShadow> danger = [
+    BoxShadow(
+      color: AppColors.dangerText.withValues(alpha: 0.25),
+      blurRadius: 20,
+      offset: const Offset(0, 8),
+      spreadRadius: -10,
+    ),
+  ];
 
   /// Bar yang menempel di bawah layar.
   static final List<BoxShadow> bar = [_shadow(0.10, 24, -6, -8)];

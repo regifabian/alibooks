@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_text.dart';
 import 'circle_icon_button.dart';
 
@@ -44,7 +45,7 @@ class QuantityStepper extends StatelessWidget {
           tooltip: 'Tambah jumlah',
           size: 32,
           iconSize: 16,
-          background: AppColors.primary,
+          gradient: AppGradients.brandSubtle,
           foreground: AppColors.white,
           shadow: false,
           onTap: onIncrease,

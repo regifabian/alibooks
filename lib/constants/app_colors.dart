@@ -16,6 +16,9 @@ class AppColors {
   /// Teks hijau di atas [mint]. Kontras 5.4:1, [leaf] hanya 4.4:1.
   static const Color leafText = Color(0xFF256B3E);
 
+  /// Ujung terang gradasi halus pada tombol dan navbar.
+  static const Color pine = Color(0xFF24563A);
+
   /// Aksen kecil.
   static const Color moss = Color(0xFF7DB88A);
 
