@@ -6,7 +6,10 @@ import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../services/book_service.dart";
 import "../utils/nav_utils.dart";
+import "../utils/format_utils.dart";
 import "../widgets/book_image.dart";
+import "../widgets/section_header.dart";
+import "../widgets/quantity_stepper.dart";
 import "cart_screen.dart";
 import "main_shell.dart";
 
@@ -34,19 +37,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         _allBooks = list;
       });
     }
-  }
-
-  String _formatPrice(double price) {
-    final parts = price.toInt().toString();
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = parts.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write('.');
-      buf.write(parts[i]);
-      count++;
-    }
-    final digits = buf.toString().split('').reversed.join();
-    return "Rp $digits";
   }
 
   @override
@@ -96,7 +86,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   RichText(
                     text: TextSpan(children: [
                       TextSpan(
-                        text: _formatPrice(widget.book.price),
+                        text: formatRupiah(widget.book.price),
                         style: AppText.title(),
                       ),
                       TextSpan(
@@ -111,23 +101,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     style: AppText.body(),
                   ),
                   const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Recommend',
-                        style: AppText.section(),
-                      ),
-                      GestureDetector(
-                        onTap: () => MainShell.openTab(context, 1),
-                        child: Text(
-                          'See All',
-                          style: AppText.label(AppColors.primary),
-                        ),
-                      ),
-                    ],
+                  SectionHeader(
+                    title: 'Recommend',
+                    onSeeAll: () => MainShell.openTab(context, 1),
                   ),
-                  const SizedBox(height: 12),
                   _buildRecommendList(),
                   const SizedBox(height: 16),
                 ],
@@ -215,43 +192,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   }
 
   Widget _buildQuantitySelector() {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: () {
-            if (_quantity > 1) setState(() => _quantity--);
-          },
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: const Icon(Icons.remove, size: 16, color: AppColors.textDark),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            '$_quantity',
-            style: AppText.section(),
-          ),
-        ),
-        GestureDetector(
-          onTap: () => setState(() => _quantity++),
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.add, size: 16, color: AppColors.white),
-          ),
-        ),
-      ],
+    return QuantityStepper(
+      value: _quantity,
+      onDecrease: () {
+        if (_quantity > 1) setState(() => _quantity--);
+      },
+      onIncrease: () => setState(() => _quantity++),
     );
   }
 
@@ -311,7 +257,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 style: AppText.caption(),
               ),
               Text(
-                _formatPrice(total),
+                formatRupiah(total),
                 style: AppText.title(),
               ),
             ],

@@ -1,13 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
-import '../constants/app_text.dart';
+import '../constants/app_spacing.dart';
 import '../utils/nav_utils.dart';
+import '../utils/format_utils.dart';
 import '../providers/cart_provider.dart';
 import '../models/order_model.dart';
 import '../models/book_model.dart';
-import '../widgets/book_image.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/page_header.dart';
+import '../widgets/app_button.dart';
+import '../widgets/book_row_tile.dart';
+import '../widgets/bottom_action_bar.dart';
+import '../widgets/circle_icon_button.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/quantity_stepper.dart';
+import '../widgets/summary_row.dart';
 import 'main_shell.dart';
 import 'address_form_screen.dart';
 import 'transaction_detail_screen.dart';
@@ -30,11 +37,11 @@ Future<bool> ensureHasAddress(BuildContext context,
       hasAddress = await AddressService.hasAnyAddress();
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content:
-              Text('Gagal memeriksa alamat. Periksa koneksi internet kamu.'),
-          behavior: SnackBarBehavior.floating,
-        ));
+        showAppSnack(
+          context,
+          'Gagal memeriksa alamat. Periksa koneksi internet kamu.',
+          type: AppSnackType.error,
+        );
       }
       return false;
     }
@@ -94,18 +101,6 @@ class _CartScreenState extends State<CartScreen> {
   /// true saat server sedang membuat pesanan.
   bool _isCheckingOut = false;
 
-  String _formatPrice(double price) {
-    final parts = price.toInt().toString();
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = parts.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write('.');
-      buf.write(parts[i]);
-      count++;
-    }
-    return 'Rp ${buf.toString().split('').reversed.join()}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -121,37 +116,9 @@ class _CartScreenState extends State<CartScreen> {
         child: Column(
           children: [
             // AppBar custom
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: AppShadows.subtle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'My Cart',
-                    style: AppText.title(),
-                  ),
-                ],
-              ),
+            PageHeader(
+              title: 'My Cart',
+              onBack: () => Navigator.pop(context),
             ),
 
             // Konten
@@ -177,45 +144,16 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildEmptyCart(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('alibooks/icon/empty-cart.webp', width: 140, height: 140),
-            const SizedBox(height: 24),
-            Text(
-              'Keranjangmu masih kosong',
-              style: AppText.section(),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 10),
-            Text(
+      child: SingleChildScrollView(
+        child: EmptyState(
+          image: 'alibooks/icon/empty-cart.webp',
+          title: 'Keranjangmu masih kosong',
+          message:
               'Belum ada buku yang kamu pilih. Yuk, mulai cari buku yang kamu inginkan di katalog.',
-              style: AppText.body(AppColors.textGrey),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  MainShell.openTab(context, 1);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Lihat Katalog',
-                  style: AppText.button(),
-                ),
-              ),
-            ),
-          ],
+          action: AppButton(
+            label: 'Lihat Katalog',
+            onPressed: () => MainShell.openTab(context, 1),
+          ),
         ),
       ),
     );
@@ -223,116 +161,28 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildCartList(BuildContext context, AppState state) {
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screen, vertical: AppSpacing.sm),
       itemCount: state.cartItems.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final item = state.cartItems[index];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: AppShadows.soft,
+        return BookRowTile(
+          book: item.book,
+          topAction: CircleIconButton(
+            icon: Icons.close,
+            tooltip: 'Hapus dari keranjang',
+            size: 28,
+            iconSize: 14,
+            background: AppColors.cardBackground,
+            foreground: AppColors.textGrey,
+            shadow: false,
+            onTap: () => state.removeFromCart(item.book.id),
           ),
-          child: Row(
-            children: [
-              // Gambar buku
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  width: 70,
-                  height: 90,
-                  color: AppColors.primary,
-                  child: BookImage(imagePath: item.book.imagePath, fit: BoxFit.contain),
-                ),
-              ),
-              const SizedBox(width: 14),
-              // Info buku
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.book.title,
-                            style: AppText.bodyStrong(),
-                          ),
-                        ),
-                        // Tombol hapus (X)
-                        GestureDetector(
-                          onTap: () => state.removeFromCart(item.book.id),
-                          child: Container(
-                            width: 24,
-                            height: 24,
-                            decoration: const BoxDecoration(
-                              color: AppColors.cardBackground,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.close, size: 14, color: AppColors.textGrey),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.book.author,
-                      style: AppText.caption(),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          _formatPrice(item.book.price),
-                          style: AppText.bodyStrong(),
-                        ),
-                        // Quantity selector
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () => state.decreaseQty(item.book.id),
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: AppColors.cardBackground,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: const Icon(Icons.remove, size: 14, color: AppColors.textDark),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text(
-                                '${item.quantity}',
-                                style: AppText.bodyStrong(),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => state.increaseQty(item.book.id),
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.add, size: 14, color: AppColors.white),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          bottomAction: QuantityStepper(
+            value: item.quantity,
+            onDecrease: () => state.decreaseQty(item.book.id),
+            onIncrease: () => state.increaseQty(item.book.id),
           ),
         );
       },
@@ -351,7 +201,7 @@ class _CartScreenState extends State<CartScreen> {
       icon: Icons.shopping_bag_outlined,
       title: 'Konfirmasi Checkout',
       message: 'Apakah kamu yakin ingin checkout pesanan ini dengan total '
-          '${_formatPrice(total)}?',
+          '${formatRupiah(total)}?',
       cancelLabel: 'Batal',
       confirmLabel: 'Ya, Checkout',
     );
@@ -376,82 +226,32 @@ class _CartScreenState extends State<CartScreen> {
     } on OrderException catch (e) {
       if (!mounted) return;
       setState(() => _isCheckingOut = false);
-      _showSnack(e.message);
+      _showSnack(e.message, type: AppSnackType.error);
     }
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
-  }
+  void _showSnack(String message, {AppSnackType type = AppSnackType.info}) =>
+      showAppSnack(context, message, type: type);
 
   Widget _buildBottomBar(BuildContext context, AppState state) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, bottomBarPadding(context)),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: AppShadows.bar,
-      ),
+    return BottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Subtotal',
-                  style: AppText.body(AppColors.textGrey)),
-              Text(_formatPrice(state.cartSubtotal),
-                  style: AppText.label()),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Fee Delivery',
-                  style: AppText.body(AppColors.textGrey)),
-              Text(_formatPrice(state.deliveryFee),
-                  style: AppText.label()),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(color: AppColors.border, thickness: 1, height: 1),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Total Amount',
-                  style: AppText.label()),
-              Text(_formatPrice(state.cartTotal),
-                  style: AppText.section()),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isCheckingOut ? null : () => _confirmCheckout(state),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-              child: _isCheckingOut
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: AppColors.primary),
-                    )
-                  : Text(
-                      'Checkout',
-                      style: AppText.button(),
-                    ),
-            ),
+          SummaryRow(
+              label: 'Subtotal', value: formatRupiah(state.cartSubtotal)),
+          SummaryRow(
+              label: 'Fee Delivery', value: formatRupiah(state.deliveryFee)),
+          const SizedBox(height: AppSpacing.sm),
+          SummaryRow(
+              label: 'Total Amount',
+              value: formatRupiah(state.cartTotal),
+              bold: true),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: 'Checkout',
+            isLoading: _isCheckingOut,
+            onPressed: () => _confirmCheckout(state),
           ),
         ],
       ),

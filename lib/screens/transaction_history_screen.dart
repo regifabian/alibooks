@@ -6,6 +6,7 @@ import '../services/order_service.dart';
 import '../utils/format_utils.dart';
 import '../utils/nav_utils.dart';
 import '../widgets/book_image.dart';
+import '../widgets/choice_pill.dart';
 import '../widgets/order_widgets.dart';
 import 'transaction_detail_screen.dart';
 
@@ -76,7 +77,6 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               onBack: () => Navigator.pop(context),
             ),
             _buildFilters(),
-            const SizedBox(height: 8),
             Expanded(child: _buildBody()),
           ],
         ),
@@ -84,41 +84,24 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     );
   }
 
+  int _countOf(OrderStatus? status) => status == null
+      ? _orders.length
+      : _orders.where((o) => o.status == status).length;
+
   Widget _buildFilters() {
     final options = <(String, OrderStatus?)>[
       ('Semua', null),
       for (final s in OrderStatus.values) (s.label, s),
     ];
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: options.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final (label, status) = options[i];
-          final selected = _filter == status;
-          final count = status == null
-              ? _orders.length
-              : _orders.where((o) => o.status == status).length;
-          return GestureDetector(
+    return ChoicePillRow(
+      children: [
+        for (final (label, status) in options)
+          ChoicePill(
+            label: '$label (${_countOf(status)})',
+            selected: _filter == status,
             onTap: () => setState(() => _filter = status),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.white,
-                borderRadius: BorderRadius.circular(50),
-              ),
-              child: Text(
-                '$label ($count)',
-                style: AppText.caption(selected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 
@@ -185,7 +168,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     final others = order.items.length - 1;
     return GestureDetector(
       onTap: () => _openDetail(order),
-      child: InfoCard(
+      child: AppCard(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

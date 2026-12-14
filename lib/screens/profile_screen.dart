@@ -192,14 +192,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   void _showSnack(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message, style: AppText.body()),
-        backgroundColor: error ? AppColors.danger : AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-      ));
+    showAppSnack(context, message,
+        type: error ? AppSnackType.error : AppSnackType.success);
   }
 
   // ---------------------------------------------------------------------------

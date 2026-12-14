@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_feedback.dart';
 import 'main_shell.dart';
 
 /// Kolom hijau berisi form, ditampilkan di dalam [WelcomeScreen].
@@ -120,15 +121,8 @@ class _SignUpPanelState extends State<SignUpPanel> {
   void _showError(String message) => _showMessage(message, isError: true);
 
   void _showMessage(String message, {required bool isError}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: AppText.body()),
-        backgroundColor:
-            isError ? AppColors.danger : AppColors.leaf,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-      ),
-    );
+    showAppSnack(context, message,
+        type: isError ? AppSnackType.error : AppSnackType.success);
   }
 
   @override

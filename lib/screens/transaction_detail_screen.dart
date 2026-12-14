@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
-import '../constants/app_text.dart';
-import '../utils/nav_utils.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 import '../widgets/order_widgets.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_button.dart';
+import '../widgets/bottom_action_bar.dart';
 
 /// Detail satu transaksi. Pesanan yang belum dibayar bisa dibayar, dicek
 /// statusnya, atau dibatalkan. Status Selesai diatur oleh admin.
@@ -58,15 +57,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
     }
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
+  void _showSnack(String message) => showAppSnack(context, message);
 
   /// Buka halaman bayar di dalam app; kalau tidak bisa, di browser.
   Future<void> _openPayment() async {
@@ -166,65 +157,31 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
 
   Widget _buildPendingActions() {
     final busy = _isCancelling || _isChecking;
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 14, 20, bottomBarPadding(context)),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: AppShadows.bar,
-      ),
+    return BottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_order.canPay) ...[
-            PrimaryActionButton(
+            AppButton(
               label: 'Bayar Sekarang',
               onPressed: busy ? null : _openPayment,
             ),
             const SizedBox(height: 10),
           ],
-          _outlinedButton(
+          AppButton(
             label: 'Cek Status Pembayaran',
-            color: AppColors.primary,
+            variant: AppButtonVariant.secondary,
             isLoading: _isChecking,
             onPressed: busy ? null : _check,
           ),
           const SizedBox(height: 10),
-          _outlinedButton(
+          AppButton(
             label: 'Batalkan Pesanan',
-            color: AppColors.danger,
+            variant: AppButtonVariant.dangerSoft,
             isLoading: _isCancelling,
             onPressed: busy ? null : _cancel,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _outlinedButton({
-    required String label,
-    required Color color,
-    required bool isLoading,
-    required VoidCallback? onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          side: BorderSide(color: color),
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: color),
-              )
-            : Text(label,
-                style: AppText.button()),
       ),
     );
   }

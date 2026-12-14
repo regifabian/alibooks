@@ -1,53 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_shadows.dart';
 import '../constants/app_text.dart';
 import '../models/order_model.dart';
 import '../utils/format_utils.dart';
-import 'book_image.dart';
+import 'app_badge.dart';
+import 'app_card.dart';
+import 'book_thumb.dart';
+import 'summary_row.dart';
 
-/// Header halaman: tombol back di kiri + judul di tengah
-/// (sama dengan header Cart / Address).
-class PageHeader extends StatelessWidget {
-  final String title;
-  final VoidCallback? onBack;
-
-  const PageHeader({super.key, required this.title, this.onBack});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (onBack != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GestureDetector(
-                onTap: onBack,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: AppShadows.subtle,
-                  ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      size: 16, color: AppColors.primary),
-                ),
-              ),
-            ),
-          Text(
-            title,
-            style: AppText.title(),
-          ),
-        ],
-      ),
-    );
-  }
-}
+export 'app_card.dart';
+export 'page_header.dart';
+export 'summary_row.dart';
 
 /// Badge status pesanan: Menunggu Pembayaran (biru), Diproses (kuning),
 /// Selesai (hijau), Dibatalkan (merah), Kedaluwarsa (abu-abu).
@@ -73,42 +36,7 @@ class OrderStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = colorsFor(status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(50),
-      ),
-      child: Text(
-        status.label,
-        style: AppText.badge(fg),
-      ),
-    );
-  }
-}
-
-/// Kartu putih dengan sudut membulat, dipakai di detail transaksi.
-class InfoCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  const InfoCard({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.soft,
-      ),
-      child: child,
-    );
+    return AppBadge(label: status.label, bg: bg, fg: fg);
   }
 }
 
@@ -121,15 +49,7 @@ class OrderItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            width: 52,
-            height: 68,
-            color: AppColors.primary,
-            child: BookImage(imagePath: item.imagePath, fit: BoxFit.contain),
-          ),
-        ),
+        BookThumb(imagePath: item.imagePath),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -159,31 +79,6 @@ class OrderItemTile extends StatelessWidget {
           style: AppText.label(),
         ),
       ],
-    );
-  }
-}
-
-/// Baris label – nilai untuk ringkasan pembayaran.
-class SummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool bold;
-  const SummaryRow(
-      {super.key, required this.label, required this.value, this.bold = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label,
-              style: AppText.body(bold ? AppColors.textDark : AppColors.textGrey).copyWith(fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
-          Text(value,
-              style: AppText.body().copyWith(fontSize: bold ? 16 : 13, fontWeight: bold ? FontWeight.bold : FontWeight.w600)),
-        ],
-      ),
     );
   }
 }
@@ -251,7 +146,7 @@ class PaymentInfoCard extends StatelessWidget {
     final (icon, color, title, text) = content;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: InfoCard(
+      child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -296,7 +191,7 @@ class OrderDetailBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InfoCard(
+        AppCard(
           child: Column(
             children: [
               Row(
@@ -357,7 +252,7 @@ class OrderSummaryCards extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InfoCard(
+        AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -375,7 +270,7 @@ class OrderSummaryCards extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        InfoCard(
+        AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -390,7 +285,7 @@ class OrderSummaryCards extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        InfoCard(
+        AppCard(
           child: Column(
             children: [
               SummaryRow(
@@ -411,47 +306,6 @@ class OrderSummaryCards extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Tombol utama selebar layar dengan indikator loading.
-class PrimaryActionButton extends StatelessWidget {
-  final String label;
-  final bool isLoading;
-  final VoidCallback? onPressed;
-
-  const PrimaryActionButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.isLoading = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          elevation: 0,
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary),
-              )
-            : Text(label,
-                style: AppText.button()),
-      ),
     );
   }
 }

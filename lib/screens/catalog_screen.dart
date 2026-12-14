@@ -7,7 +7,8 @@ import '../models/category_model.dart';
 import '../services/book_service.dart';
 import '../services/category_service.dart';
 import '../widgets/book_card.dart';
-import 'cart_screen.dart';
+import '../widgets/tab_header.dart';
+import '../widgets/choice_pill.dart';
 import 'main_shell.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -112,36 +113,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Image.asset('alibooks/icon/logo.webp', width: 32, height: 32),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Catalog',
-                    style: AppText.title(),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () => openCart(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.shopping_cart_outlined,
-                        color: AppColors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const TabHeader(title: 'Catalog'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
@@ -163,36 +135,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 38,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: catList.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final cat = catList[index];
-                  final isSelected = _selectedCategory.toLowerCase() == cat.toLowerCase();
-                  return GestureDetector(
+            ChoicePillRow(
+              children: [
+                for (final cat in catList)
+                  ChoicePill(
+                    label: cat,
+                    selected:
+                        _selectedCategory.toLowerCase() == cat.toLowerCase(),
                     onTap: () => setState(() => _selectedCategory = cat),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppColors.primary : AppColors.white,
-                        borderRadius: BorderRadius.circular(50),
-                        border: Border.all(
-                          color: isSelected ? AppColors.primary : AppColors.border,
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        cat,
-                        style: AppText.body(isSelected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                  ),
+              ],
             ),
             const SizedBox(height: 14),
             Expanded(

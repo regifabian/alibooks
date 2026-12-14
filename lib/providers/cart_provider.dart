@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/book_model.dart';
 import '../services/wishlist_service.dart';
+import '../widgets/app_feedback.dart';
 
 // Model item di cart
 class CartItem {
@@ -176,12 +177,10 @@ Future<void> toggleWishlistWithFeedback(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final ok = await AppStateScope.read(context).toggleWishlist(book);
   if (!ok) {
-    messenger?.showSnackBar(
-      const SnackBar(
-        content: Text('Gagal menyimpan wishlist. Periksa koneksi lalu coba lagi.'),
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
-      ),
+    showAppSnackOn(
+      messenger,
+      'Gagal menyimpan wishlist. Periksa koneksi lalu coba lagi.',
+      type: AppSnackType.error,
     );
   }
 }

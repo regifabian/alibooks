@@ -3,9 +3,14 @@ import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_text.dart';
-import '../utils/nav_utils.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
+import '../widgets/page_header.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
+import '../widgets/bottom_action_bar.dart';
+import '../widgets/choice_pill.dart';
 
 /// Form tambah / edit alamat. Pop dengan `true` kalau berhasil disimpan.
 class AddressFormScreen extends StatefulWidget {
@@ -115,16 +120,10 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       debugPrint('Simpan alamat gagal: $e');
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Gagal menyimpan alamat. Periksa koneksi lalu coba lagi.',
-            style: AppText.body(),
-          ),
-          backgroundColor: AppColors.danger,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+      showAppSnack(
+        context,
+        'Gagal menyimpan alamat. Periksa koneksi lalu coba lagi.',
+        type: AppSnackType.error,
       );
     }
   }
@@ -137,34 +136,9 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         child: Column(
           children: [
             // AppBar (sama seperti halaman Address)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: AppShadows.subtle,
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            size: 16, color: AppColors.primary),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    _isEdit ? 'Edit Address' : 'Add New Address',
-                    style: AppText.title(),
-                  ),
-                ],
-              ),
+            PageHeader(
+              title: _isEdit ? 'Edit Address' : 'Add New Address',
+              onBack: () => Navigator.pop(context),
             ),
             Expanded(
               child: Form(
@@ -279,37 +253,11 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.fromLTRB(
-            20, 14, 20, bottomBarPadding(context, min: 32)),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          boxShadow: AppShadows.bar,
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _isSaving ? null : _save,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              elevation: 0,
-            ),
-            child: _isSaving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: AppColors.white),
-                  )
-                : Text(
-                    'Save Address',
-                    style: AppText.button(),
-                  ),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: AppButton(
+          label: 'Save Address',
+          isLoading: _isSaving,
+          onPressed: _save,
         ),
       ),
     );
@@ -339,26 +287,11 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     );
   }
 
-  Widget _labelChip(String option) {
-    final selected = _label == option;
-    return GestureDetector(
-      onTap: () => setState(() => _label = option),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.white,
-          borderRadius: BorderRadius.circular(50),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
-          ),
-        ),
-        child: Text(
-          option,
-          style: AppText.body(selected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400),
-        ),
-      ),
-    );
-  }
+  Widget _labelChip(String option) => ChoicePill(
+        label: option,
+        selected: _label == option,
+        onTap: () => setState(() => _label = option),
+      );
 
   Widget _field(
     TextEditingController controller,
@@ -367,30 +300,16 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     List<TextInputFormatter>? formatters,
     String? Function(String?)? validator,
   }) {
-    return TextFormField(
+    return AppTextField(
       controller: controller,
+      hint: hint,
       keyboardType: keyboard,
       inputFormatters: formatters,
       textCapitalization: keyboard == null
           ? TextCapitalization.words
           : TextCapitalization.none,
-      style: AppText.body(),
       validator: validator ??
           (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppText.body(AppColors.textGrey),
-        filled: true,
-        fillColor: AppColors.background.withValues(alpha: 0.5),
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        errorStyle: AppText.small(),
-      ),
     );
   }
 }

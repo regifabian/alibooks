@@ -1,42 +1,56 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
+import '../constants/app_spacing.dart';
 import '../constants/app_text.dart';
+import 'app_button.dart';
 
-/// Notifikasi (snackbar) setelah buku ditambahkan ke keranjang,
-/// contoh: Buku "Atomic Habits" ditambahkan ke keranjang.
-void showAddedToCartSnack(BuildContext context, String bookTitle) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
+enum AppSnackType { info, success, error }
+
+/// Pesan singkat mengambang di bawah layar.
+void showAppSnack(BuildContext context, String message,
+        {AppSnackType type = AppSnackType.info}) =>
+    showAppSnackOn(ScaffoldMessenger.maybeOf(context), message, type: type);
+
+/// Sama dengan [showAppSnack], untuk pemanggil yang mengambil messenger
+/// sebelum `await` karena layarnya bisa sudah ditutup.
+void showAppSnackOn(ScaffoldMessengerState? messenger, String message,
+    {AppSnackType type = AppSnackType.info}) {
+  final icon = switch (type) {
+    AppSnackType.info => null,
+    AppSnackType.success => Icons.check_circle_rounded,
+    AppSnackType.error => Icons.error_outline_rounded,
+  };
   messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded,
-                color: AppColors.white, size: 20),
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, color: AppColors.white, size: 20),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Buku "$bookTitle" ditambahkan ke keranjang',
-                style: AppText.body(AppColors.white),
-              ),
-            ),
           ],
-        ),
-        backgroundColor: AppColors.primary,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          Expanded(child: Text(message, style: AppText.body(AppColors.white))),
+        ],
       ),
-    );
+      backgroundColor:
+          type == AppSnackType.error ? AppColors.danger : AppColors.forest,
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 3),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.inner)),
+    ));
 }
 
-/// Popup konfirmasi bergaya aplikasi dengan dua tombol:
-/// tombol batal dan tombol konfirmasi.
-/// [destructive] = true membuat tombol konfirmasi merah (mis. Logout),
-/// false membuat tombol konfirmasi hijau (mis. Checkout).
+/// Notifikasi setelah buku ditambahkan ke keranjang,
+/// contoh: Buku "Atomic Habits" ditambahkan ke keranjang.
+void showAddedToCartSnack(BuildContext context, String bookTitle) =>
+    showAppSnack(context, 'Buku "$bookTitle" ditambahkan ke keranjang',
+        type: AppSnackType.success);
+
+/// Popup konfirmasi dengan dua tombol.
+/// [destructive] = true membuat tombol konfirmasi merah (mis. Logout).
 /// Mengembalikan true jika pengguna menekan tombol konfirmasi.
 Future<bool> showConfirmDialog(
   BuildContext context, {
@@ -47,17 +61,14 @@ Future<bool> showConfirmDialog(
   IconData? icon,
   bool destructive = false,
 }) async {
-  final confirmColor = destructive ? AppColors.danger : AppColors.primary;
-  // Pada aksi destruktif tombol batal dibuat hijau tema agar kontras
-  // dengan tombol konfirmasi merah.
-  final cancelColor = destructive ? AppColors.primary : AppColors.danger;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.panel)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -66,58 +77,40 @@ Future<bool> showConfirmDialog(
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: confirmColor.withValues(alpha: 0.12),
+                  color: destructive ? AppColors.dangerSoft : AppColors.mint,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: confirmColor, size: 28),
+                child: Icon(icon,
+                    color: destructive ? AppColors.danger : AppColors.forest,
+                    size: 28),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
             ],
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppText.title(),
-            ),
-            const SizedBox(height: 8),
+            Text(title, textAlign: TextAlign.center, style: AppText.title()),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               message,
               textAlign: TextAlign.center,
               style: AppText.body(AppColors.textGrey),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: AppButton(
+                    label: cancelLabel,
+                    variant: AppButtonVariant.outline,
                     onPressed: () => Navigator.pop(ctx, false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: cancelColor,
-                      backgroundColor: cancelColor.withValues(alpha: 0.06),
-                      side: BorderSide(color: cancelColor, width: 1.4),
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: _buttonLabel(cancelLabel),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: ElevatedButton(
+                  child: AppButton(
+                    label: confirmLabel,
+                    variant: destructive
+                        ? AppButtonVariant.danger
+                        : AppButtonVariant.primary,
                     onPressed: () => Navigator.pop(ctx, true),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: confirmColor,
-                      foregroundColor: AppColors.white,
-                      elevation: 0,
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: _buttonLabel(confirmLabel),
                   ),
                 ),
               ],
@@ -128,18 +121,4 @@ Future<bool> showConfirmDialog(
     ),
   );
   return result == true;
-}
-
-/// Teks tombol popup: selalu satu baris & di tengah. Kalau ukuran huruf HP
-/// besar, teks mengecil otomatis (tidak turun ke baris kedua).
-Widget _buttonLabel(String text) {
-  return FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(
-      text,
-      maxLines: 1,
-      textAlign: TextAlign.center,
-      style: AppText.button(),
-    ),
-  );
 }

@@ -5,6 +5,7 @@ import "../constants/app_text.dart";
 import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../utils/nav_utils.dart";
+import "../utils/format_utils.dart";
 import "../screens/book_detail_screen.dart";
 import "book_image.dart";
 import "../screens/cart_screen.dart";
@@ -14,19 +15,6 @@ class BookCard extends StatelessWidget {
   final VoidCallback? onWishlistToggle;
 
   const BookCard({super.key, required this.book, this.onWishlistToggle});
-
-  String _formatPrice(double price) {
-    final formatted = price.toInt().toString();
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = formatted.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write('.');
-      buf.write(formatted[i]);
-      count++;
-    }
-    final digits = buf.toString().split('').reversed.join();
-    return "Rp $digits";
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +97,7 @@ class BookCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        _formatPrice(book.price),
+                        formatRupiah(book.price),
                         style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
                       ),
                       GestureDetector(

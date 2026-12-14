@@ -12,7 +12,7 @@ import '../services/auth_service.dart';
 import '../services/book_service.dart';
 import '../utils/nav_utils.dart';
 import '../widgets/book_card.dart';
-import 'cart_screen.dart';
+import '../widgets/tab_header.dart';
 import 'book_detail_screen.dart';
 import 'main_shell.dart';
 
@@ -67,51 +67,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Image.asset('alibooks/icon/logo.webp', width: 32, height: 32),
-                  const SizedBox(width: 8),
-                  // "Ali Books" + username user yang sedang login di bawahnya.
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Ali Books',
-                          style: AppText.title(),
-                        ),
-                        if (AuthService.currentUsername.isNotEmpty)
-                          Text(
-                            AuthService.currentUsername,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.caption().copyWith(fontWeight: FontWeight.w600),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => openCart(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.shopping_cart_outlined,
-                        color: AppColors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            TabHeader(
+              title: 'Ali Books',
+              subtitle: AuthService.currentUsername,
             ),
             Expanded(
               child: RefreshIndicator(

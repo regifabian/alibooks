@@ -3,6 +3,10 @@ import '../constants/app_colors.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_text.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/page_header.dart';
+import '../widgets/app_badge.dart';
+import '../widgets/app_button.dart';
+import '../widgets/bottom_action_bar.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
 import '../utils/nav_utils.dart';
@@ -45,17 +49,8 @@ class _AddressScreenState extends State<AddressScreen> {
     }
   }
 
-  void _showSnack(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg, style: AppText.body()),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-  }
+  void _showSnack(String msg, {AppSnackType type = AppSnackType.success}) =>
+      showAppSnack(context, msg, type: type);
 
   Future<void> _openForm([AddressModel? address]) async {
     final saved = await Navigator.push<bool>(
@@ -91,7 +86,9 @@ class _AddressScreenState extends State<AddressScreen> {
       await _load();
       if (mounted) _showSnack('Alamat dihapus');
     } catch (e) {
-      if (mounted) _showSnack('Gagal menghapus alamat');
+      if (mounted) {
+        _showSnack('Gagal menghapus alamat', type: AppSnackType.error);
+      }
     }
   }
 
@@ -101,7 +98,9 @@ class _AddressScreenState extends State<AddressScreen> {
       await _load();
       if (mounted) _showSnack('Alamat utama diperbarui');
     } catch (e) {
-      if (mounted) _showSnack('Gagal mengubah alamat utama');
+      if (mounted) {
+        _showSnack('Gagal mengubah alamat utama', type: AppSnackType.error);
+      }
     }
   }
 
@@ -113,37 +112,9 @@ class _AddressScreenState extends State<AddressScreen> {
         child: Column(
           children: [
             // AppBar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: AppShadows.subtle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Address',
-                    style: AppText.title(),
-                  ),
-                ],
-              ),
+            PageHeader(
+              title: 'Address',
+              onBack: () => Navigator.pop(context),
             ),
 
             // Daftar alamat
@@ -153,32 +124,11 @@ class _AddressScreenState extends State<AddressScreen> {
       ),
 
       // Tombol Add New Address di bawah
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.fromLTRB(
-            20, 14, 20, bottomBarPadding(context, min: 32)),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          boxShadow: AppShadows.bar,
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => _openForm(),
-            icon: const Icon(Icons.add, size: 20),
-            label: Text(
-              'Add New Address',
-              style: AppText.button(),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              elevation: 0,
-            ),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        child: AppButton(
+          label: 'Add New Address',
+          icon: Icons.add,
+          onPressed: () => _openForm(),
         ),
       ),
     );
@@ -260,18 +210,7 @@ class _AddressScreenState extends State<AddressScreen> {
               ),
               if (address.isDefault) ...[
                 const SizedBox(width: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'Default',
-                    style: AppText.badge(AppColors.white),
-                  ),
-                ),
+                const AppBadge(label: 'Default'),
               ],
             ],
           ),
