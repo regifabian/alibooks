@@ -14,6 +14,7 @@ import '../widgets/bottom_action_bar.dart';
 import '../widgets/circle_icon_button.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/quantity_stepper.dart';
+import '../widgets/soft_panel.dart';
 import '../widgets/summary_row.dart';
 import 'main_shell.dart';
 import 'address_form_screen.dart';
@@ -164,7 +165,7 @@ class _CartScreenState extends State<CartScreen> {
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screen, vertical: AppSpacing.sm),
       itemCount: state.cartItems.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         final item = state.cartItems[index];
         return BookRowTile(
@@ -243,10 +244,12 @@ class _CartScreenState extends State<CartScreen> {
           SummaryRow(
               label: 'Fee Delivery', value: formatRupiah(state.deliveryFee)),
           const SizedBox(height: AppSpacing.sm),
-          SummaryRow(
-              label: 'Total Amount',
-              value: formatRupiah(state.cartTotal),
-              bold: true),
+          SoftPanel(
+            child: SummaryRow(
+                label: 'Total Amount',
+                value: formatRupiah(state.cartTotal),
+                bold: true),
+          ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: 'Checkout',

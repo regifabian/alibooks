@@ -88,7 +88,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
       padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm,
           AppSpacing.screen, AppSpacing.lg + MediaQuery.paddingOf(context).bottom),
       itemCount: state.wishlistItems.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         final book = state.wishlistItems[index];
         // Klik kartu buku → buka detail buku (sama seperti di katalog).
@@ -110,6 +110,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             size: 40,
             background: AppColors.primary,
             foreground: AppColors.white,
+            shadow: false,
             onTap: () => addBookToCart(context, book),
           ),
         );

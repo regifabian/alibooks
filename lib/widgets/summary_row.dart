@@ -16,11 +16,15 @@ class SummaryRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
               style: bold ? AppText.label() : AppText.body(AppColors.textGrey)),
-          Text(value, style: bold ? AppText.section() : AppText.label()),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(value,
+                textAlign: TextAlign.end,
+                style: bold ? AppText.section() : AppText.label()),
+          ),
         ],
       ),
     );
