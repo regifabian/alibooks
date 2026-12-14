@@ -205,8 +205,8 @@ class _SignUpPanelState extends State<SignUpPanel> {
           Center(
             child: GestureDetector(
               onTap: widget.onSwitchToSignIn,
-              child: RichText(
-                text: TextSpan(
+              child: Text.rich(
+                TextSpan(
                   style: AppText.body(AppColors.white.withValues(alpha: 0.8)),
                   children: [
                     const TextSpan(text: 'Already have an account? '),

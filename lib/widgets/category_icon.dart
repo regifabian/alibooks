@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_radius.dart';
 import '../constants/app_text.dart';
 import '../models/category_model.dart';
 
@@ -34,7 +35,7 @@ class CategoryIcon extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: category.defaultColor,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
       ),
       alignment: Alignment.center,
       child: Text(

@@ -166,23 +166,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(order.orderCode, style: AppText.bodyStrong()),
-                      Text(formatDateTime(order.createdAt),
-                          style: AppText.caption()),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                OrderStatusBadge(status: order.status),
-              ],
-            ),
+            OrderCodeRow(order: order),
+            Text(formatDateTime(order.createdAt), style: AppText.caption()),
             const SizedBox(height: AppSpacing.lg),
             if (first != null)
               Row(

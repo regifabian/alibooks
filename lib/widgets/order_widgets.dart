@@ -42,6 +42,30 @@ class OrderStatusBadge extends StatelessWidget {
   }
 }
 
+/// Nomor pesanan dan badge status. Badge turun baris kalau tidak muat,
+/// supaya nomor pesanan tidak terpotong.
+class OrderCodeRow extends StatelessWidget {
+  final OrderModel order;
+  const OrderCodeRow({super.key, required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
+        children: [
+          Text(order.orderCode, style: AppText.bodyStrong()),
+          OrderStatusBadge(status: order.status),
+        ],
+      ),
+    );
+  }
+}
+
 /// Satu baris buku yang dibeli.
 class OrderItemTile extends StatelessWidget {
   final OrderItem item;
@@ -196,15 +220,7 @@ class OrderDetailBody extends StatelessWidget {
         AppCard(
           child: Column(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(order.orderCode, style: AppText.bodyStrong()),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  OrderStatusBadge(status: order.status),
-                ],
-              ),
+              OrderCodeRow(order: order),
               const SizedBox(height: 6),
               SummaryRow(
                   label: 'Tanggal', value: formatDateTime(order.createdAt)),
