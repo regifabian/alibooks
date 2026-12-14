@@ -70,7 +70,7 @@ class AboutAppScreen extends StatelessWidget {
         Text('Ali Books',
           style: AppText.display()),
         const SizedBox(height: AppSpacing.xs),
-        const AppBadge(label: 'Version 1.1.0'),
+        const AppBadge(label: 'Version 1.2.0'),
       ],
     );
   }

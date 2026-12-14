@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'address_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/supabase_config.dart';
@@ -84,9 +85,14 @@ class AuthService {
     }
   }
 
-  /// Logout.
+  /// Logout. Sesi di HP selalu dihapus lebih dulu, jadi gagal menghubungi
+  /// server (mis. offline) tidak menahan user di halaman Profile.
   static Future<void> signOut() async {
     AddressService.clearCache();
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+    } catch (e) {
+      debugPrint('Logout di server gagal: $e');
+    }
   }
 }
