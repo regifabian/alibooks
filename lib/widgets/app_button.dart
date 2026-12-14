@@ -50,7 +50,7 @@ class AppButton extends StatelessWidget {
   /// Latar bergradasi untuk varian berwarna penuh. null = warna polos.
   Gradient? get _gradient => switch (variant) {
         AppButtonVariant.primary => AppGradients.brandSubtle,
-        AppButtonVariant.danger => AppGradients.danger,
+        AppButtonVariant.danger => AppGradients.dangerUnderText,
         _ => null,
       };
 

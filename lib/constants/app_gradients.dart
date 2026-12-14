@@ -4,16 +4,21 @@ import 'app_colors.dart';
 /// Satu-satunya sumber gradasi.
 ///
 /// [brand] dan [brandVertical] (kuat) hanya untuk satu elemen berani per
-/// layar. [brandSubtle] (halus) untuk tombol dan elemen hijau penuh lainnya.
+/// layar. [brandSubtle] (lebih sempit) untuk tombol dan elemen hijau penuh lainnya.
 class AppGradients {
-  static const List<Color> _brandColors = [AppColors.forest, AppColors.leaf];
-  static const List<Color> _subtleColors = [AppColors.forest, AppColors.pine];
+  static const List<Color> _brandColors = [
+    AppColors.brandDark,
+    AppColors.brandMid,
+    AppColors.brandLight,
+  ];
+  static const List<Color> _subtleColors = [AppColors.forest, AppColors.leaf];
 
   /// Diagonal: hero Beranda, header Detail Buku, header dan edit Profile.
   static const LinearGradient brand = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: _brandColors,
+    stops: [0, 0.5, 1],
   );
 
   /// Atas ke bawah: panel Welcome, Sign In, dan Sign Up.
@@ -21,6 +26,8 @@ class AppGradients {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: _brandColors,
+    // Warna tengah digeser turun supaya tautan di bawah form tetap terbaca.
+    stops: [0, 0.7, 1],
   );
 
   /// Tombol utama, pill aktif, tombol keranjang, snackbar.
@@ -34,10 +41,18 @@ class AppGradients {
   static const LinearGradient brandSubtleHorizontal =
       LinearGradient(colors: _subtleColors);
 
-  /// Tombol dan elemen merah penuh. Teks di atasnya harus putih penuh.
+  /// Card Logout dan ikon popup. Teks putih hanya di sisi kiri.
   static const LinearGradient danger = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.dangerText, AppColors.danger],
+    colors: [AppColors.dangerDark, AppColors.dangerLight],
+  );
+
+  /// [danger] dengan ujung terang di luar bidang, untuk tombol dan snackbar
+  /// yang teksnya sampai ke sisi kanan.
+  static const LinearGradient dangerUnderText = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment(1.5, 1),
+    colors: [AppColors.dangerDark, AppColors.dangerLight],
   );
 }

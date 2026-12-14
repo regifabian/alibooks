@@ -32,7 +32,7 @@ void showAppSnackOn(ScaffoldMessengerState? messenger, String message,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           gradient: type == AppSnackType.error
-              ? AppGradients.danger
+              ? AppGradients.dangerUnderText
               : AppGradients.brandSubtle,
           borderRadius: BorderRadius.circular(AppRadius.inner),
         ),

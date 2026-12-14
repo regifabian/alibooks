@@ -4,12 +4,14 @@ import '../constants/app_gradients.dart';
 import '../constants/app_spacing.dart';
 import '../providers/cart_provider.dart';
 import '../utils/nav_utils.dart';
+import '../widgets/app_button.dart';
 import '../widgets/tab_header.dart';
 import '../widgets/book_row_tile.dart';
 import '../widgets/circle_icon_button.dart';
 import '../widgets/empty_state.dart';
 import 'cart_screen.dart';
 import 'book_detail_screen.dart';
+import 'main_shell.dart';
 
 class WishlistScreen extends StatefulWidget {
   const WishlistScreen({super.key});
@@ -69,15 +71,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   Widget _buildEmptyWishlist() {
-    return Center(
+    return Align(
+      alignment: EmptyState.opticalCenter,
       child: SingleChildScrollView(
         padding:
             EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: const EmptyState(
+        child: EmptyState(
           image: 'alibooks/icon/empty-wishlist.webp',
           title: 'Wishlistmu masih kosong',
           message:
               'Simpan buku yang menarik perhatianmu dari katalog. Klik ikon hati di kartu buku untuk menambah ke wishlist.',
+          action: AppButton(
+            label: 'Jelajahi Katalog',
+            onPressed: () => MainShell.openTab(context, 1),
+          ),
         ),
       ),
     );

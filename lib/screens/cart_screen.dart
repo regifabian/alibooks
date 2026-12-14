@@ -144,7 +144,8 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _buildEmptyCart(BuildContext context) {
-    return Center(
+    return Align(
+      alignment: EmptyState.opticalCenter,
       child: SingleChildScrollView(
         child: EmptyState(
           image: 'alibooks/icon/empty-cart.webp',

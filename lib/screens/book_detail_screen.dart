@@ -81,9 +81,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 ),
               ),
             ),
-            _buildBottomBar(context, total),
           ],
         ),
+        // Sebagai bottomNavigationBar, snackbar otomatis muncul di atasnya.
+        bottomNavigationBar: _buildBottomBar(context, total),
       ),
     );
   }

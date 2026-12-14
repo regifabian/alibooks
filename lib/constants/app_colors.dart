@@ -16,8 +16,10 @@ class AppColors {
   /// Teks hijau di atas [mint]. Kontras 5.4:1, [leaf] hanya 4.4:1.
   static const Color leafText = Color(0xFF256B3E);
 
-  /// Ujung terang gradasi halus pada tombol dan navbar.
-  static const Color pine = Color(0xFF24563A);
+  /// Gradasi kuat `AppGradients.brand`: gelap, tengah, terang.
+  static const Color brandDark = Color(0xFF0F2A18);
+  static const Color brandMid = Color(0xFF1E5A36);
+  static const Color brandLight = Color(0xFF3A8F5B);
 
   /// Aksen kecil.
   static const Color moss = Color(0xFF7DB88A);
@@ -61,6 +63,10 @@ class AppColors {
   /// Teks dan ikon merah di atas [dangerSoft]. Kontras 5.6:1, [danger]
   /// hanya 3.9:1.
   static const Color dangerText = Color(0xFFB42318);
+
+  /// Ujung gradasi `AppGradients.danger`.
+  static const Color dangerDark = Color(0xFF9B1C1C);
+  static const Color dangerLight = Color(0xFFE05252);
 
   /// Perlu perhatian user, mis. pembayaran masuk setelah pesanan ditutup.
   static const Color warning = Color(0xFFB45309);
