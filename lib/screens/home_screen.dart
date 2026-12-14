@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_spacing.dart';
@@ -132,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl,
                 AppSpacing.xl + coverWidth + AppSpacing.lg, AppSpacing.xl),
             decoration: BoxDecoration(
-              gradient: AppColors.boldGradient,
+              gradient: AppGradients.brand,
               borderRadius: BorderRadius.circular(AppRadius.panel),
               boxShadow: AppShadows.soft,
             ),

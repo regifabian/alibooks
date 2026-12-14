@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
@@ -122,7 +123,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
       padding: EdgeInsets.fromLTRB(
           24, 32, 24, 36 + MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        gradient: AppGradients.brandVertical,
         borderRadius:
             BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),
@@ -207,7 +208,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
               onTap: widget.onSwitchToSignIn,
               child: Text.rich(
                 TextSpan(
-                  style: AppText.body(AppColors.white.withValues(alpha: 0.8)),
+                  style: AppText.body(AppColors.white.withValues(alpha: 0.95)),
                   children: [
                     const TextSpan(text: 'Already have an account? '),
                     TextSpan(

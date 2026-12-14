@@ -64,7 +64,7 @@ class AppButton extends StatelessWidget {
         AppButtonVariant.onDarkOutline => (
             Colors.transparent,
             AppColors.white,
-            AppColors.white.withValues(alpha: 0.6)
+            AppColors.white.withValues(alpha: 0.8)
           ),
       };
 

@@ -172,6 +172,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
           ],
           AppButton(
             label: 'Cek Status Pembayaran',
+            variant: AppButtonVariant.secondary,
             isLoading: _isChecking,
             onPressed: busy ? null : _check,
           ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_system_ui.dart';
@@ -244,7 +245,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       padding: EdgeInsets.fromLTRB(
           28, 36, 28, 48 + MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        gradient: AppGradients.brandVertical,
         borderRadius:
             BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),

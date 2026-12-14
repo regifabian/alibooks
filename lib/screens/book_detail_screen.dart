@@ -2,6 +2,7 @@ import "dart:math" as math;
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_gradients.dart";
 import "../constants/app_radius.dart";
 import "../constants/app_shadows.dart";
 import "../constants/app_spacing.dart";
@@ -148,7 +149,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        gradient: AppColors.boldGradient,
+        gradient: AppGradients.brand,
         borderRadius:
             BorderRadius.vertical(bottom: Radius.circular(AppRadius.panel)),
       ),

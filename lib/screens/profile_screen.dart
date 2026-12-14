@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_gradients.dart';
 import '../constants/app_radius.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_system_ui.dart';
@@ -310,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: AppColors.boldGradient,
+        gradient: AppGradients.brand,
         borderRadius: BorderRadius.only(bottomLeft: radius, bottomRight: radius),
       ),
       child: SingleChildScrollView(

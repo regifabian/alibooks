@@ -71,16 +71,7 @@ class AppColors {
   static const Color statusCompletedSoft = Color(0xFFDCFCE7);
   static const Color statusCompleted = Color(0xFF15803D);
   static const Color statusCancelledSoft = Color(0xFFFEE2E2);
-  static const Color statusCancelled = Color(0xFFDC2626);
+  static const Color statusCancelled = dangerText;
   static const Color statusExpiredSoft = Color(0xFFE5E7EB);
   static const Color statusExpired = Color(0xFF4B5563);
-
-  // ── Gradasi ────────────────────────────────────────────────────────────
-
-  /// Hanya untuk satu elemen berani per layar.
-  static const LinearGradient boldGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [forest, leaf],
-  );
 }
