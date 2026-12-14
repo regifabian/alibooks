@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 
 class FaqScreen extends StatelessWidget {
   const FaqScreen({super.key});
@@ -58,13 +59,7 @@ class FaqScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.subtle,
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new,
@@ -76,11 +71,7 @@ class FaqScreen extends StatelessWidget {
                   ),
                   Text(
                     'FAQ',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                 ],
               ),
@@ -108,7 +99,7 @@ class FaqScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: AppShadows.soft,
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -117,12 +108,12 @@ class FaqScreen extends StatelessWidget {
           collapsedIconColor: AppColors.primary,
           leading: const Icon(Icons.help_outline_rounded, color: AppColors.primary, size: 22),
           title: Text(question,
-            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary)),
+            style: AppText.bodyStrong(AppColors.primary)),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               child: Text(answer,
-                style: GoogleFonts.poppins(fontSize: 13, height: 1.5, color: Colors.black.withValues(alpha: 0.7))),
+                style: AppText.body(AppColors.textGrey)),
             ),
           ],
         ),

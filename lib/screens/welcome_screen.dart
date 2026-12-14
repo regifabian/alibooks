@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import 'main_shell.dart';
@@ -217,11 +217,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               position: _textSlide,
               child: Text(
                 'Ali Books',
-                style: GoogleFonts.poppins(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
+                style: AppText.display(),
               ),
             ),
           ),
@@ -261,21 +257,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         children: [
           Text(
             'Welcome!',
-            style: GoogleFonts.poppins(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
-            ),
+            style: AppText.display(AppColors.white),
           ),
           const SizedBox(height: 14),
           Text(
             'Dari satu halaman, banyak hal bisa berubah. Temukan bukumu dan pesan dengan mudah di Ali Books',
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: AppColors.white.withValues(alpha: 0.85),
-              height: 1.6,
-            ),
+            style: AppText.bodyLarge(AppColors.white.withValues(alpha: 0.85)),
           ),
           const SizedBox(height: 36),
           Row(
@@ -283,7 +271,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               Expanded(
                 child: _pillButton(
                   label: 'Sign In',
-                  background: const Color(0xFF2D6A45),
+                  background: AppColors.leaf,
                   foreground: AppColors.white,
                   onPressed: () => _switchTo(_AuthPanel.signIn),
                 ),
@@ -321,7 +309,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       ),
       child: Text(
         label,
-        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+        style: AppText.button(),
       ),
     );
   }

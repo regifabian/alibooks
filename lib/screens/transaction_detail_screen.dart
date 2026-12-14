@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../utils/nav_utils.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
@@ -169,12 +170,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
       padding: EdgeInsets.fromLTRB(20, 14, 20, bottomBarPadding(context)),
       decoration: BoxDecoration(
         color: AppColors.white,
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, -4)),
-        ],
+        boxShadow: AppShadows.bar,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -195,7 +191,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
           const SizedBox(height: 10),
           _outlinedButton(
             label: 'Batalkan Pesanan',
-            color: Colors.red.shade600,
+            color: AppColors.danger,
             isLoading: _isCancelling,
             onPressed: busy ? null : _cancel,
           ),
@@ -228,8 +224,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen>
                 child: CircularProgressIndicator(strokeWidth: 2, color: color),
               )
             : Text(label,
-                style: GoogleFonts.poppins(
-                    fontSize: 14, fontWeight: FontWeight.w600)),
+                style: AppText.button()),
       ),
     );
   }

@@ -36,7 +36,7 @@ class BookImage extends StatelessWidget {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.white,
                 ),
               ),
             ),
@@ -64,7 +64,7 @@ class BookImage extends StatelessWidget {
       height: height,
       color: AppColors.primary,
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, color: Colors.white, size: 28),
+        child: Icon(Icons.menu_book_rounded, color: AppColors.white, size: 28),
       ),
     );
   }

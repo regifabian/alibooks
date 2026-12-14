@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_spacing.dart';
+import '../constants/app_text.dart';
 import '../models/book_model.dart';
 import '../models/category_model.dart';
 import '../services/category_service.dart';
@@ -79,24 +81,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           'Ali Books',
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                            height: 1.2,
-                          ),
+                          style: AppText.title(),
                         ),
                         if (AuthService.currentUsername.isNotEmpty)
                           Text(
                             AuthService.currentUsername,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textGrey,
-                              height: 1.2,
-                            ),
+                            style: AppText.caption().copyWith(fontWeight: FontWeight.w600),
                           ),
                       ],
                     ),
@@ -187,20 +179,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     'Pilihan minggu ini',
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      color: AppColors.white.withValues(alpha: 0.8),
-                    ),
+                    style: AppText.small(AppColors.white.withValues(alpha: 0.8)),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '1% Lebih Baik\nSetiap Hari',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                      height: 1.3,
-                    ),
+                    style: AppText.section(AppColors.white),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton.icon(
@@ -213,11 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: const Icon(Icons.arrow_forward, size: 14),
                     label: Text(
                       'View Book',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
+                      style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
                     ),
                     iconAlignment: IconAlignment.end,
                     style: ElevatedButton.styleFrom(
@@ -261,21 +241,13 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: AppText.section(),
           ),
           GestureDetector(
             onTap: onSeeAll,
             child: Text(
               'See All',
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                color: AppColors.primary,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppText.label(AppColors.primary),
             ),
           ),
         ],
@@ -334,24 +306,14 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                )
-              ],
+              boxShadow: AppShadows.soft,
             ),
             child: CategoryIcon(category: category),
           ),
           const SizedBox(height: 6),
           Text(
             label,
-            style: GoogleFonts.poppins(
-              fontSize: 11,
-              color: AppColors.textDark,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppText.badge(),
             textAlign: TextAlign.center,
           ),
         ],
@@ -370,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisCount: 2,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 0.62,
+          childAspectRatio: AppLayout.bookCardAspectRatio,
         ),
         itemBuilder: (context, index) {
           return BookCard(

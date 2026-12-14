@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../widgets/app_feedback.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
@@ -47,7 +48,7 @@ class _AddressScreenState extends State<AddressScreen> {
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: GoogleFonts.poppins(fontSize: 13)),
+        content: Text(msg, style: AppText.body()),
         backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -127,13 +128,7 @@ class _AddressScreenState extends State<AddressScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.subtle,
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new,
@@ -145,11 +140,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   ),
                   Text(
                     'Address',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                 ],
               ),
@@ -167,13 +158,7 @@ class _AddressScreenState extends State<AddressScreen> {
             20, 14, 20, bottomBarPadding(context, min: 32)),
         decoration: BoxDecoration(
           color: AppColors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, -4),
-            ),
-          ],
+          boxShadow: AppShadows.bar,
         ),
         child: SizedBox(
           width: double.infinity,
@@ -182,7 +167,7 @@ class _AddressScreenState extends State<AddressScreen> {
             icon: const Icon(Icons.add, size: 20),
             label: Text(
               'Add New Address',
-              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+              style: AppText.button(),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
@@ -218,11 +203,7 @@ class _AddressScreenState extends State<AddressScreen> {
           Text(
             _error ?? 'Belum ada alamat',
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: AppText.section(),
           ),
           if (_error == null) ...[
             const SizedBox(height: 8),
@@ -231,8 +212,7 @@ class _AddressScreenState extends State<AddressScreen> {
               child: Text(
                 'Tekan tombol "Add New Address" untuk menambahkan alamat pengiriman.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                    fontSize: 13, color: AppColors.textGrey, height: 1.5),
+                style: AppText.body(AppColors.textGrey),
               ),
             ),
           ],
@@ -261,13 +241,7 @@ class _AddressScreenState extends State<AddressScreen> {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,11 +255,7 @@ class _AddressScreenState extends State<AddressScreen> {
                 child: Text(
                   address.label,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
+                  style: AppText.section(),
                 ),
               ),
               if (address.isDefault) ...[
@@ -299,11 +269,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   ),
                   child: Text(
                     'Default',
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white,
-                    ),
+                    style: AppText.badge(AppColors.white),
                   ),
                 ),
               ],
@@ -316,18 +282,11 @@ class _AddressScreenState extends State<AddressScreen> {
               children: [
                 TextSpan(
                   text: address.recipientName,
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
+                  style: AppText.label(),
                 ),
                 TextSpan(
                   text: '  |  ${address.phone}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: AppColors.textGrey,
-                  ),
+                  style: AppText.body(AppColors.textGrey),
                 ),
               ],
             ),
@@ -336,11 +295,7 @@ class _AddressScreenState extends State<AddressScreen> {
           // Alamat
           Text(
             address.fullAddress,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.textGrey,
-              height: 1.5,
-            ),
+            style: AppText.body(AppColors.textGrey),
           ),
           const SizedBox(height: 14),
           const Divider(color: AppColors.border, thickness: 1, height: 1),
@@ -352,11 +307,7 @@ class _AddressScreenState extends State<AddressScreen> {
                 onTap: () => _openForm(address),
                 child: Text(
                   'Edit',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
+                  style: AppText.label(),
                 ),
               ),
               const SizedBox(width: 20),
@@ -364,11 +315,7 @@ class _AddressScreenState extends State<AddressScreen> {
                 onTap: () => _delete(address),
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red.shade600,
-                  ),
+                  style: AppText.label(AppColors.danger),
                 ),
               ),
               const Spacer(),
@@ -377,11 +324,7 @@ class _AddressScreenState extends State<AddressScreen> {
                   onTap: () => _setDefault(address),
                   child: Text(
                     'Set as Default',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.label(AppColors.primary),
                   ),
                 ),
             ],

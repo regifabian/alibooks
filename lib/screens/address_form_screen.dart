@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../utils/nav_utils.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
@@ -118,9 +119,9 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         SnackBar(
           content: Text(
             'Gagal menyimpan alamat. Periksa koneksi lalu coba lagi.',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: AppText.body(),
           ),
-          backgroundColor: Colors.red.shade600,
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -151,13 +152,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.subtle,
                         ),
                         child: const Icon(Icons.arrow_back_ios_new,
                             size: 16, color: AppColors.primary),
@@ -166,11 +161,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                   ),
                   Text(
                     _isEdit ? 'Edit Address' : 'Add New Address',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                 ],
               ),
@@ -266,8 +257,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                               widget.isFirstAddress
                                   ? 'Alamat pertama otomatis jadi alamat utama (Default)'
                                   : 'Jadikan alamat utama (Default)',
-                              style: GoogleFonts.poppins(
-                                  fontSize: 13, color: AppColors.textDark),
+                              style: AppText.body(),
                             ),
                           ),
                           Switch(
@@ -294,13 +284,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
             20, 14, 20, bottomBarPadding(context, min: 32)),
         decoration: BoxDecoration(
           color: AppColors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, -4),
-            ),
-          ],
+          boxShadow: AppShadows.bar,
         ),
         child: SizedBox(
           width: double.infinity,
@@ -323,8 +307,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                   )
                 : Text(
                     'Save Address',
-                    style: GoogleFonts.poppins(
-                        fontSize: 15, fontWeight: FontWeight.w600),
+                    style: AppText.button(),
                   ),
           ),
         ),
@@ -335,13 +318,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   BoxDecoration _cardDecoration() => BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.soft,
       );
 
   Widget _card({required String title, required List<Widget> children}) {
@@ -353,11 +330,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: AppText.bodyStrong(),
           ),
           const SizedBox(height: 12),
           ...children,
@@ -381,11 +354,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         ),
         child: Text(
           option,
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? AppColors.white : AppColors.textDark,
-          ),
+          style: AppText.body(selected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400),
         ),
       ),
     );
@@ -405,12 +374,12 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       textCapitalization: keyboard == null
           ? TextCapitalization.words
           : TextCapitalization.none,
-      style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textDark),
+      style: AppText.body(),
       validator: validator ??
           (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.poppins(fontSize: 13, color: AppColors.textGrey),
+        hintStyle: AppText.body(AppColors.textGrey),
         filled: true,
         fillColor: AppColors.background.withValues(alpha: 0.5),
         isDense: true,
@@ -420,7 +389,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        errorStyle: GoogleFonts.poppins(fontSize: 11),
+        errorStyle: AppText.small(),
       ),
     );
   }

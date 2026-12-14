@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_spacing.dart';
+import '../constants/app_text.dart';
 import '../models/book_model.dart';
 import '../models/category_model.dart';
 import '../services/book_service.dart';
@@ -119,11 +120,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Catalog',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                   const Spacer(),
                   GestureDetector(
@@ -150,10 +147,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
               child: TextField(
                 controller: _searchController,
                 onChanged: (value) => setState(() => _searchQuery = value),
-                style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textDark),
+                style: AppText.bodyLarge(),
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  hintStyle: GoogleFonts.poppins(fontSize: 14, color: AppColors.textGrey),
+                  hintStyle: AppText.bodyLarge(AppColors.textGrey),
                   prefixIcon: const Icon(Icons.search, color: AppColors.textGrey, size: 20),
                   filled: true,
                   fillColor: AppColors.white,
@@ -190,11 +187,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ),
                       child: Text(
                         cat,
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                          color: isSelected ? AppColors.white : AppColors.textDark,
-                        ),
+                        style: AppText.body(isSelected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400),
                       ),
                     ),
                   );
@@ -211,10 +204,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ? Center(
                           child: Text(
                             'Tidak ada buku ditemukan',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: AppColors.textGrey,
-                            ),
+                            style: AppText.bodyLarge(AppColors.textGrey),
                           ),
                         )
                       : RefreshIndicator(
@@ -227,7 +217,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               crossAxisCount: 2,
                               mainAxisSpacing: 12,
                               crossAxisSpacing: 12,
-                              childAspectRatio: 0.62,
+                              childAspectRatio: AppLayout.bookCardAspectRatio,
                             ),
                             itemBuilder: (context, index) => BookCard(
                               book: filtered[index],

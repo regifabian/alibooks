@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../constants/app_colors.dart';
-
-/// Warna pill menu aktif dan teks/ikon di dalamnya.
-const Color _activePill = Color(0xFF4EDB7A);
-const Color _activeContent = Color(0xFF0F2A18);
+import '../constants/app_text.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -97,7 +93,7 @@ class _NavItem extends StatelessWidget {
             vertical: 10,
           ),
           decoration: BoxDecoration(
-            color: isActive ? _activePill : Colors.transparent,
+            color: isActive ? AppColors.mint : Colors.transparent,
             borderRadius: BorderRadius.circular(30),
           ),
           child: AnimatedSize(
@@ -108,7 +104,7 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(
                   isActive ? activeIcon : icon,
-                  color: isActive ? _activeContent : Colors.white70,
+                  color: isActive ? AppColors.forest : AppColors.white.withValues(alpha: 0.7),
                   size: 22,
                 ),
                 if (isActive) ...[
@@ -116,11 +112,7 @@ class _NavItem extends StatelessWidget {
                   Text(
                     label,
                     maxLines: 1,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _activeContent,
-                    ),
+                    style: AppText.label(AppColors.forest),
                   ),
                 ],
               ],

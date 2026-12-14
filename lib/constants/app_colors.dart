@@ -1,30 +1,79 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Semua warna app. Jangan menulis hex atau `Colors.*` langsung di layar.
 class AppColors {
-  // Background utama
-  static const Color background = Color(0xFFDDDDDD);
+  // ── Hijau ──────────────────────────────────────────────────────────────
 
-  // Warna hijau utama
+  /// Warna utama: tombol dan bidang hijau.
   static const Color primary = Color(0xFF183C25);
 
-  // Warna putih
+  /// Navbar, judul besar, awal gradasi.
+  static const Color forest = Color(0xFF14341F);
+
+  /// Akhir gradasi, teks kategori.
+  static const Color leaf = Color(0xFF2F7A4B);
+
+  /// Aksen kecil.
+  static const Color moss = Color(0xFF7DB88A);
+
+  /// Pill aktif, tombol sekunder, latar ikon.
+  static const Color mint = Color(0xFFDDEFE2);
+
+  // ── Latar ──────────────────────────────────────────────────────────────
+
+  /// Latar semua layar.
+  static const Color background = Color(0xFFEEF4EF);
+
   static const Color white = Color(0xFFFFFFFF);
 
-  // Warna teks di atas background hijau
+  /// Panel ringkasan di atas card putih.
+  static const Color surfaceSoft = Color(0xFFF4F8F5);
+
+  static const Color inputBackground = Color(0xFFF4F8F5);
+
+  /// Tombol kecil netral.
+  static const Color cardBackground = Color(0xFFEEF4EF);
+
+  /// Hanya untuk kasus darurat, jangan dipakai sebagai garis pemisah.
+  static const Color border = Color(0xFFE2EBE4);
+
+  // ── Teks ───────────────────────────────────────────────────────────────
+
+  static const Color textDark = Color(0xFF1A2A20);
+
+  /// Teks sekunder. Kontras di atas putih 5.5:1.
+  static const Color textGrey = Color(0xFF5F6B63);
+
   static const Color textOnPrimary = Color(0xFFFFFFFF);
 
-  // Warna teks gelap
-  static const Color textDark = Color(0xFF1A1A1A);
+  // ── Bahaya dan peringatan ──────────────────────────────────────────────
 
-  // Warna teks abu-abu
-  static const Color textGrey = Color(0xFF888888);
+  /// Hapus, logout, hati aktif, error.
+  static const Color danger = Color(0xFFD14343);
+  static const Color dangerSoft = Color(0xFFFCE8E6);
 
-  // Warna input field background
-  static const Color inputBackground = Color(0xFFD9D9D9);
+  /// Perlu perhatian user, mis. pembayaran masuk setelah pesanan ditutup.
+  static const Color warning = Color(0xFFB45309);
 
-  // Warna border tipis
-  static const Color border = Color(0xFFCCCCCC);
+  // ── Status pesanan (latar lembut + teks) ───────────────────────────────
 
-  // Warna card / box
-  static const Color cardBackground = Color(0xFFEAEAEA);
+  static const Color statusPendingSoft = Color(0xFFDBEAFE);
+  static const Color statusPending = Color(0xFF1D4ED8);
+  static const Color statusProcessingSoft = Color(0xFFFEF3C7);
+  static const Color statusProcessing = Color(0xFFB45309);
+  static const Color statusCompletedSoft = Color(0xFFDCFCE7);
+  static const Color statusCompleted = Color(0xFF15803D);
+  static const Color statusCancelledSoft = Color(0xFFFEE2E2);
+  static const Color statusCancelled = Color(0xFFDC2626);
+  static const Color statusExpiredSoft = Color(0xFFE5E7EB);
+  static const Color statusExpired = Color(0xFF4B5563);
+
+  // ── Gradasi ────────────────────────────────────────────────────────────
+
+  /// Hanya untuk satu elemen berani per layar.
+  static const LinearGradient boldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [forest, leaf],
+  );
 }

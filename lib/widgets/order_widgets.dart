@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../models/order_model.dart';
 import '../utils/format_utils.dart';
 import 'book_image.dart';
@@ -31,13 +32,7 @@ class PageHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: AppShadows.subtle,
                   ),
                   child: const Icon(Icons.arrow_back_ios_new,
                       size: 16, color: AppColors.primary),
@@ -46,11 +41,7 @@ class PageHeader extends StatelessWidget {
             ),
           Text(
             title,
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primary,
-            ),
+            style: AppText.title(),
           ),
         ],
       ),
@@ -67,15 +58,15 @@ class OrderStatusBadge extends StatelessWidget {
   static (Color bg, Color fg) colorsFor(OrderStatus status) {
     switch (status) {
       case OrderStatus.pendingPayment:
-        return (const Color(0xFFDBEAFE), const Color(0xFF1D4ED8));
+        return (AppColors.statusPendingSoft, AppColors.statusPending);
       case OrderStatus.processing:
-        return (const Color(0xFFFEF3C7), const Color(0xFFB45309));
+        return (AppColors.statusProcessingSoft, AppColors.statusProcessing);
       case OrderStatus.completed:
-        return (const Color(0xFFDCFCE7), const Color(0xFF15803D));
+        return (AppColors.statusCompletedSoft, AppColors.statusCompleted);
       case OrderStatus.cancelled:
-        return (const Color(0xFFFEE2E2), const Color(0xFFDC2626));
+        return (AppColors.statusCancelledSoft, AppColors.statusCancelled);
       case OrderStatus.expired:
-        return (const Color(0xFFE5E7EB), const Color(0xFF4B5563));
+        return (AppColors.statusExpiredSoft, AppColors.statusExpired);
     }
   }
 
@@ -90,8 +81,7 @@ class OrderStatusBadge extends StatelessWidget {
       ),
       child: Text(
         status.label,
-        style: GoogleFonts.poppins(
-            fontSize: 11, fontWeight: FontWeight.w600, color: fg),
+        style: AppText.badge(fg),
       ),
     );
   }
@@ -115,13 +105,7 @@ class InfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.soft,
       ),
       child: child,
     );
@@ -155,21 +139,16 @@ class OrderItemTile extends StatelessWidget {
                 item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark),
+                style: AppText.label(),
               ),
               Text(
                 item.author,
-                style: GoogleFonts.poppins(
-                    fontSize: 11, color: AppColors.textGrey),
+                style: AppText.small(),
               ),
               const SizedBox(height: 4),
               Text(
                 '${item.quantity} x ${formatRupiah(item.price)}',
-                style: GoogleFonts.poppins(
-                    fontSize: 12, color: AppColors.textGrey),
+                style: AppText.caption(),
               ),
             ],
           ),
@@ -177,10 +156,7 @@ class OrderItemTile extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           formatRupiah(item.totalPrice),
-          style: GoogleFonts.poppins(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark),
+          style: AppText.label(),
         ),
       ],
     );
@@ -203,15 +179,9 @@ class SummaryRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                  color: bold ? AppColors.textDark : AppColors.textGrey)),
+              style: AppText.body(bold ? AppColors.textDark : AppColors.textGrey).copyWith(fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
           Text(value,
-              style: GoogleFonts.poppins(
-                  fontSize: bold ? 15 : 13,
-                  fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-                  color: AppColors.textDark)),
+              style: AppText.body().copyWith(fontSize: bold ? 16 : 13, fontWeight: bold ? FontWeight.bold : FontWeight.w600)),
         ],
       ),
     );
@@ -228,17 +198,18 @@ class PaymentInfoCard extends StatelessWidget {
     if (order.isPaidAfterClosed) {
       return (
         Icons.info_outline_rounded,
-        Colors.orange.shade800,
+        AppColors.warning,
         'Pembayaran masuk setelah pesanan ditutup',
         'Hubungi admin untuk menanyakan pengembalian dana. '
             'Kontak ada di halaman About App.',
       );
     }
+    final (_, statusColor) = OrderStatusBadge.colorsFor(order.status);
     switch (order.status) {
       case OrderStatus.pendingPayment:
         return (
           Icons.schedule_rounded,
-          const Color(0xFF1D4ED8),
+          statusColor,
           'Menunggu pembayaran',
           order.isPaymentOverdue
               ? 'Batas waktu bayar sudah lewat.'
@@ -250,7 +221,7 @@ class PaymentInfoCard extends StatelessWidget {
         if (order.paidAt == null) return null;
         return (
           Icons.check_circle_outline_rounded,
-          const Color(0xFF15803D),
+          statusColor,
           'Pembayaran berhasil',
           order.status == OrderStatus.processing
               ? 'Pesananmu sedang diproses admin.'
@@ -259,14 +230,14 @@ class PaymentInfoCard extends StatelessWidget {
       case OrderStatus.cancelled:
         return (
           Icons.cancel_outlined,
-          const Color(0xFFDC2626),
+          statusColor,
           'Pesanan dibatalkan',
           'Jangan lanjutkan pembayaran untuk pesanan ini.',
         );
       case OrderStatus.expired:
         return (
           Icons.timer_off_outlined,
-          const Color(0xFF4B5563),
+          statusColor,
           'Pesanan kedaluwarsa',
           'Batas waktu bayar sudah habis. Silakan pesan ulang.',
         );
@@ -290,17 +261,13 @@ class PaymentInfoCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(title,
-                      style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: color)),
+                      style: AppText.bodyStrong(color)),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(text,
-                style: GoogleFonts.poppins(
-                    fontSize: 12, color: AppColors.textGrey, height: 1.5)),
+                style: AppText.caption()),
             if (order.status == OrderStatus.pendingPayment &&
                 order.paymentExpiresAt != null)
               SummaryRow(
@@ -336,10 +303,7 @@ class OrderDetailBody extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(order.orderCode,
-                      style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark)),
+                      style: AppText.bodyStrong()),
                   OrderStatusBadge(status: order.status),
                 ],
               ),
@@ -385,10 +349,7 @@ class OrderSummaryCards extends StatelessWidget {
   Widget _sectionTitle(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(text,
-            style: GoogleFonts.poppins(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark)),
+            style: AppText.bodyStrong()),
       );
 
   @override
@@ -423,8 +384,7 @@ class OrderSummaryCards extends StatelessWidget {
                 shippingAddress.isEmpty
                     ? 'Belum ada alamat pengiriman.'
                     : shippingAddress,
-                style: GoogleFonts.poppins(
-                    fontSize: 12, color: AppColors.textGrey, height: 1.6),
+                style: AppText.caption(),
               ),
             ],
           ),
@@ -490,8 +450,7 @@ class PrimaryActionButton extends StatelessWidget {
                     strokeWidth: 2, color: AppColors.primary),
               )
             : Text(label,
-                style: GoogleFonts.poppins(
-                    fontSize: 14, fontWeight: FontWeight.w600)),
+                style: AppText.button()),
       ),
     );
   }

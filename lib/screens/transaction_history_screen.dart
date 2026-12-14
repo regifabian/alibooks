@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_text.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 import '../utils/format_utils.dart';
@@ -113,11 +113,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               ),
               child: Text(
                 '$label ($count)',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? AppColors.white : AppColors.textDark,
-                ),
+                style: AppText.caption(selected ? AppColors.white : AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           );
@@ -174,15 +170,11 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         const SizedBox(height: 16),
         Text(title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark)),
+            style: AppText.section()),
         const SizedBox(height: 6),
         Text(subtitle,
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-                fontSize: 13, color: AppColors.textGrey, height: 1.5)),
+            style: AppText.body(AppColors.textGrey)),
       ],
     );
   }
@@ -205,13 +197,9 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(order.orderCode,
-                          style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textDark)),
+                          style: AppText.label()),
                       Text(formatDateTime(order.createdAt),
-                          style: GoogleFonts.poppins(
-                              fontSize: 11, color: AppColors.textGrey)),
+                          style: AppText.small()),
                     ],
                   ),
                 ),
@@ -243,19 +231,12 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                         Text(first.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textDark)),
+                            style: AppText.label()),
                         Text('${first.quantity} x ${formatRupiah(first.price)}',
-                            style: GoogleFonts.poppins(
-                                fontSize: 11, color: AppColors.textGrey)),
+                            style: AppText.small()),
                         if (others > 0)
                           Text('+$others buku lainnya',
-                              style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w500)),
+                              style: AppText.badge(AppColors.primary)),
                       ],
                     ),
                   ),
@@ -266,13 +247,9 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Total (${order.totalQuantity} buku)',
-                    style: GoogleFonts.poppins(
-                        fontSize: 12, color: AppColors.textGrey)),
+                    style: AppText.caption()),
                 Text(formatRupiah(order.total),
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textDark)),
+                    style: AppText.bodyStrong()),
               ],
             ),
           ],

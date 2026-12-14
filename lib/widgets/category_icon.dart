@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../constants/app_colors.dart';
+import '../constants/app_text.dart';
 import '../models/category_model.dart';
 
 /// Ikon kategori di beranda. Pakai gambar dari admin kalau ada;
@@ -38,11 +39,7 @@ class CategoryIcon extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         category.initial,
-        style: GoogleFonts.poppins(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
+        style: AppText.headline(AppColors.white),
       ),
     );
   }

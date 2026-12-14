@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'constants/app_colors.dart';
+import 'constants/app_theme.dart';
 import 'providers/cart_provider.dart';
 import 'screens/splash_screen.dart';
 import 'utils/supabase_config.dart';
@@ -41,15 +41,7 @@ class AliBooksApp extends StatelessWidget {
       child: MaterialApp(
       title: 'Ali Books',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.background,
-        fontFamily: 'Poppins',
-        useMaterial3: true,
-        // Hilangkan efek ripple berlebihan
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: Colors.transparent,
-      ),
+      theme: AppTheme.light,
       home: const SplashScreen(),
       ),
     );

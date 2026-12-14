@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../utils/nav_utils.dart';
 import '../widgets/book_image.dart';
@@ -65,11 +66,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Wishlist',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                   const Spacer(),
                   GestureDetector(
@@ -123,21 +120,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
             const SizedBox(height: 24),
             Text(
               'Wishlistmu masih kosong',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
-              ),
+              style: AppText.section(),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               'Simpan buku yang menarik perhatianmu dari katalog. Klik ikon hati di kartu buku untuk menambah ke wishlist.',
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                color: AppColors.textGrey,
-                height: 1.6,
-              ),
+              style: AppText.body(AppColors.textGrey),
               textAlign: TextAlign.center,
             ),
           ],
@@ -163,13 +152,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.soft,
             ),
             child: Row(
               children: [
@@ -198,11 +181,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           Expanded(
                             child: Text(
                               book.title,
-                              style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
-                              ),
+                              style: AppText.section(),
                             ),
                           ),
                           // Tombol hapus dari wishlist (hati terisi)
@@ -220,10 +199,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       const SizedBox(height: 4),
                       Text(
                         book.author,
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: AppColors.textGrey,
-                        ),
+                        style: AppText.body(AppColors.textGrey),
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -231,11 +207,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         children: [
                           Text(
                             _formatPrice(book.price),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
-                            ),
+                            style: AppText.bodyStrong(),
                           ),
                           // Tombol add to cart
                           GestureDetector(

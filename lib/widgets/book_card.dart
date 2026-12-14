@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
-import "package:google_fonts/google_fonts.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_shadows.dart";
+import "../constants/app_text.dart";
 import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../utils/nav_utils.dart";
@@ -40,13 +41,7 @@ class BookCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            )
-          ],
+          boxShadow: AppShadows.soft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,13 +72,13 @@ class BookCard extends StatelessWidget {
                         width: 30,
                         height: 30,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: AppColors.white.withValues(alpha: 0.85),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           isWishlisted ? Icons.favorite : Icons.favorite_border,
                           size: 16,
-                          color: isWishlisted ? Colors.red.shade400 : AppColors.textGrey,
+                          color: isWishlisted ? AppColors.danger : AppColors.textGrey,
                         ),
                       ),
                     ),
@@ -98,21 +93,14 @@ class BookCard extends StatelessWidget {
                 children: [
                   Text(
                     book.title,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
-                    ),
+                    style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     book.author,
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      color: AppColors.textGrey,
-                    ),
+                    style: AppText.small(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -122,11 +110,7 @@ class BookCard extends StatelessWidget {
                     children: [
                       Text(
                         _formatPrice(book.price),
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textDark,
-                        ),
+                        style: AppText.caption(AppColors.textDark).copyWith(fontWeight: FontWeight.w600),
                       ),
                       GestureDetector(
                         onTap: () => addBookToCart(context, book),

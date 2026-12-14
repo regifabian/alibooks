@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
-
-/// Warna merah & hijau untuk tombol popup konfirmasi.
-const Color _dangerRed = Color(0xFFD32F2F);
-const Color _successGreen = Color(0xFF2E7D32);
+import '../constants/app_text.dart';
 
 /// Notifikasi (snackbar) setelah buku ditambahkan ke keranjang,
 /// contoh: Buku "Atomic Habits" ditambahkan ke keranjang.
@@ -23,8 +19,7 @@ void showAddedToCartSnack(BuildContext context, String bookTitle) {
             Expanded(
               child: Text(
                 'Buku "$bookTitle" ditambahkan ke keranjang',
-                style: GoogleFonts.poppins(
-                    fontSize: 13, color: AppColors.white),
+                style: AppText.body(AppColors.white),
               ),
             ),
           ],
@@ -52,10 +47,10 @@ Future<bool> showConfirmDialog(
   IconData? icon,
   bool destructive = false,
 }) async {
-  final confirmColor = destructive ? _dangerRed : _successGreen;
+  final confirmColor = destructive ? AppColors.danger : AppColors.primary;
   // Pada aksi destruktif tombol batal dibuat hijau tema agar kontras
   // dengan tombol konfirmasi merah.
-  final cancelColor = destructive ? AppColors.primary : _dangerRed;
+  final cancelColor = destructive ? AppColors.primary : AppColors.danger;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
@@ -81,17 +76,13 @@ Future<bool> showConfirmDialog(
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark),
+              style: AppText.title(),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                  fontSize: 13, color: AppColors.textGrey, height: 1.5),
+              style: AppText.body(AppColors.textGrey),
             ),
             const SizedBox(height: 24),
             Row(
@@ -148,7 +139,7 @@ Widget _buttonLabel(String text) {
       text,
       maxLines: 1,
       textAlign: TextAlign.center,
-      style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+      style: AppText.button(),
     ),
   );
 }

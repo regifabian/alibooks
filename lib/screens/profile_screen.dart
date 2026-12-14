@@ -1,10 +1,11 @@
 import 'dart:typed_data';
 import 'dart:ui' show lerpDouble;
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
@@ -26,7 +27,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   static final RegExp _emailRegex = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
-  static const Color _accentGreen = Color(0xFF4EDB7A);
 
   /// 0 = header hijau biasa, 1 = panel hijau penuh (mode edit).
   late final AnimationController _editController;
@@ -195,8 +195,8 @@ class _ProfileScreenState extends State<ProfileScreen>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(message, style: GoogleFonts.poppins(fontSize: 13)),
-        backgroundColor: error ? Colors.red.shade700 : AppColors.primary,
+        content: Text(message, style: AppText.body()),
+        backgroundColor: error ? AppColors.danger : AppColors.primary,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ));
@@ -386,7 +386,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: _accentGreen,
+                    color: AppColors.mint,
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.primary, width: 3),
                   ),
@@ -403,8 +403,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget _avatarPlaceholder() {
     return Container(
-      color: Colors.grey.shade300,
-      child: Icon(Icons.person, size: 52, color: Colors.grey.shade100),
+      color: AppColors.mint,
+      child: const Icon(Icons.person, size: 52, color: AppColors.moss),
     );
   }
 
@@ -425,10 +425,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   _username.isEmpty ? 'username' : _username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white),
+                  style: AppText.headline(AppColors.white),
                 ),
               ),
               const SizedBox(width: 8),
@@ -457,8 +454,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             _email.isEmpty ? 'nama@gmail.com' : _email,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-                fontSize: 13, color: AppColors.white.withValues(alpha: 0.75)),
+            style: AppText.body(AppColors.white.withValues(alpha: 0.75)),
           ),
         ],
       ),
@@ -474,8 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           Center(
             child: Text(
               'Ketuk foto untuk mengganti',
-              style: GoogleFonts.poppins(
-                  fontSize: 12, color: AppColors.white.withValues(alpha: 0.7)),
+              style: AppText.caption(AppColors.white.withValues(alpha: 0.7)),
             ),
           ),
           const SizedBox(height: 18),
@@ -510,9 +505,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: OutlinedButton(
                   onPressed: _saving ? null : _closeEdit,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade700,
-                    backgroundColor: Colors.red.shade50,
-                    side: BorderSide(color: Colors.red.shade400, width: 1.4),
+                    foregroundColor: AppColors.danger,
+                    backgroundColor: AppColors.dangerSoft,
+                    side: const BorderSide(color: AppColors.danger, width: 1.4),
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(50)),
@@ -525,9 +520,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: ElevatedButton(
                   onPressed: _saving ? null : _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _accentGreen,
+                    backgroundColor: AppColors.mint,
                     foregroundColor: AppColors.primary,
-                    disabledBackgroundColor: _accentGreen.withValues(alpha: 0.6),
+                    disabledBackgroundColor: AppColors.mint.withValues(alpha: 0.6),
                     elevation: 0,
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
@@ -557,15 +552,14 @@ class _ProfileScreenState extends State<ProfileScreen>
         fit: BoxFit.scaleDown,
         child: Text(text,
             maxLines: 1,
-            style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
+            style: AppText.button()),
       );
 
   Widget _fieldLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
           text,
-          style: GoogleFonts.poppins(
-              fontSize: 13, color: AppColors.white, fontWeight: FontWeight.w500),
+          style: AppText.label(AppColors.white),
         ),
       );
 
@@ -583,10 +577,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       obscureText: obscure ?? false,
       keyboardType: keyboardType,
       enabled: !_saving,
-      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textDark),
+      style: AppText.bodyLarge(),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.poppins(fontSize: 14, color: AppColors.textGrey),
+        hintStyle: AppText.bodyLarge(AppColors.textGrey),
         filled: true,
         fillColor: AppColors.inputBackground,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -629,7 +623,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildMenuItem(IconData icon, String label, {bool isDestructive = false}) {
-    final color = isDestructive ? Colors.red.shade600 : AppColors.primary;
+    final color = isDestructive ? AppColors.danger : AppColors.primary;
     return GestureDetector(
       onTap: () {
         if (label == 'Address') {
@@ -649,7 +643,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+          boxShadow: AppShadows.soft,
         ),
         child: Row(
           children: [
@@ -657,7 +651,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             const SizedBox(width: 16),
             Expanded(
               child: Text(label,
-                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
+                style: AppText.bodyStrong(color)),
             ),
             if (!isDestructive)
               Icon(Icons.arrow_forward_ios_rounded, size: 15, color: AppColors.primary.withValues(alpha: 0.5)),

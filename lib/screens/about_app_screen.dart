@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 
 class AboutAppScreen extends StatelessWidget {
   const AboutAppScreen({super.key});
@@ -27,13 +28,7 @@ class AboutAppScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.subtle,
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new,
@@ -45,11 +40,7 @@ class AboutAppScreen extends StatelessWidget {
                   ),
                   Text(
                     'About App',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                 ],
               ),
@@ -69,7 +60,7 @@ class AboutAppScreen extends StatelessWidget {
                     _buildContactCard(),
                     const SizedBox(height: 32),
                     Text('Made by Kelompok 1 | 2026',
-                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade500)),
+                      style: AppText.caption(AppColors.textGrey)),
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -99,13 +90,13 @@ class AboutAppScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text('Ali Books',
-          style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primary)),
+          style: AppText.display()),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
           child: Text('Version 1.1.0',
-            style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+            style: AppText.caption(AppColors.textGrey).copyWith(fontWeight: FontWeight.w600)),
         ),
       ],
     );
@@ -118,16 +109,16 @@ class AboutAppScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-            style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+            style: AppText.section()),
           const SizedBox(height: 12),
           Text(content,
-            style: GoogleFonts.poppins(fontSize: 13, height: 1.5, color: Colors.black.withValues(alpha: 0.7))),
+            style: AppText.body(AppColors.textGrey)),
         ],
       ),
     );
@@ -140,13 +131,13 @@ class AboutAppScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Developers',
-            style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+            style: AppText.section()),
           const SizedBox(height: 16),
           _buildDeveloperItem('IR', 'IBNU RIZAL KHOIRRU ROKHIM', '23104410023'),
           _buildDeveloperItem('GH', 'GHEAN ANUNO HAFIDZ SANTOSO', '23104410030'),
@@ -172,8 +163,8 @@ class AboutAppScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
-                Text(nim, style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade600)),
+                Text(name, style: AppText.label()),
+                Text(nim, style: AppText.small(AppColors.textGrey)),
               ],
             ),
           ),
@@ -189,13 +180,13 @@ class AboutAppScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Contact',
-            style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+            style: AppText.section()),
           const SizedBox(height: 16),
           _buildContactItem(Icons.phone_android_rounded, 'WhatsApp', '088217337350'),
           _buildContactItem(Icons.email_outlined, 'Email', 'alibooks@gmail.com'),
@@ -218,8 +209,8 @@ class AboutAppScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600)),
-              Text(value, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(label, style: AppText.caption(AppColors.textGrey)),
+              Text(value, style: AppText.label()),
             ],
           ),
         ],

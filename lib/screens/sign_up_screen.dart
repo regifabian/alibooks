@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_text.dart';
 import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import 'main_shell.dart';
@@ -122,9 +122,9 @@ class _SignUpPanelState extends State<SignUpPanel> {
   void _showMessage(String message, {required bool isError}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.poppins(fontSize: 13)),
+        content: Text(message, style: AppText.body()),
         backgroundColor:
-            isError ? Colors.red.shade700 : const Color(0xFF2D6A45),
+            isError ? AppColors.danger : AppColors.leaf,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
       ),
@@ -150,11 +150,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
           Center(
             child: Text(
               'Register!',
-              style: GoogleFonts.poppins(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
-              ),
+              style: AppText.headline(AppColors.white),
             ),
           ),
           const SizedBox(height: 24),
@@ -162,11 +158,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
           // Gmail
           Text(
             'Gmail',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.white,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppText.label(AppColors.white),
           ),
           const SizedBox(height: 8),
           _buildTextField(
@@ -180,11 +172,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
           // Username
           Text(
             'Username',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.white,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppText.label(AppColors.white),
           ),
           const SizedBox(height: 8),
           _buildTextField(
@@ -197,11 +185,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
           // Password
           Text(
             'Password',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.white,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppText.label(AppColors.white),
           ),
           const SizedBox(height: 8),
           _buildTextField(
@@ -219,11 +203,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
           // Confirm Password
           Text(
             'Confirm Password',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.white,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppText.label(AppColors.white),
           ),
           const SizedBox(height: 8),
           _buildTextField(
@@ -245,7 +225,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
             child: ElevatedButton(
               onPressed: _isLoading ? null : _handleSignUp,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2D6A45),
+                backgroundColor: AppColors.leaf,
                 foregroundColor: AppColors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -265,10 +245,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
                     )
                   : Text(
                       'Sign Up',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppText.button(),
                     ),
             ),
           ),
@@ -280,19 +257,12 @@ class _SignUpPanelState extends State<SignUpPanel> {
               onTap: widget.onSwitchToSignIn,
               child: RichText(
                 text: TextSpan(
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: AppColors.white.withValues(alpha: 0.8),
-                  ),
+                  style: AppText.body(AppColors.white.withValues(alpha: 0.8)),
                   children: [
                     const TextSpan(text: 'Already have an account? '),
                     TextSpan(
                       text: 'Sign In',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.white,
-                      ),
+                      style: AppText.label(AppColors.white),
                     ),
                   ],
                 ),
@@ -319,10 +289,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
       controller: controller,
       obscureText: isPassword ? obscure : false,
       keyboardType: keyboardType,
-      style: GoogleFonts.poppins(
-        fontSize: 14,
-        color: AppColors.textDark,
-      ),
+      style: AppText.bodyLarge(),
       // Nonaktifkan context menu (popup cut/copy/paste/mic/emoji)
       contextMenuBuilder: (context, editableTextState) {
         return const SizedBox.shrink();
@@ -333,10 +300,7 @@ class _SignUpPanelState extends State<SignUpPanel> {
       magnifierConfiguration: TextMagnifierConfiguration.disabled,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.poppins(
-          fontSize: 14,
-          color: AppColors.textGrey,
-        ),
+        hintStyle: AppText.bodyLarge(AppColors.textGrey),
         filled: true,
         fillColor: AppColors.inputBackground,
         contentPadding:

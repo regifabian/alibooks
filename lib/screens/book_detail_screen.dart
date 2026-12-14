@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
-import "package:google_fonts/google_fonts.dart";
 import "../constants/app_colors.dart";
+import "../constants/app_shadows.dart";
+import "../constants/app_text.dart";
 import "../models/book_model.dart";
 import "../providers/cart_provider.dart";
 import "../services/book_service.dart";
@@ -74,27 +75,16 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                           children: [
                             Text(
                               widget.book.category,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF2D7A4F),
-                              ),
+                              style: AppText.label(AppColors.leaf),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               widget.book.title,
-                              style: GoogleFonts.poppins(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
-                              ),
+                              style: AppText.headline(),
                             ),
                             Text(
                               widget.book.author,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                color: AppColors.textGrey,
-                              ),
+                              style: AppText.body(AppColors.textGrey),
                             ),
                           ],
                         ),
@@ -107,29 +97,18 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     text: TextSpan(children: [
                       TextSpan(
                         text: _formatPrice(widget.book.price),
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
-                        ),
+                        style: AppText.title(),
                       ),
                       TextSpan(
                         text: ' /buku',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: AppColors.textGrey,
-                        ),
+                        style: AppText.body(AppColors.textGrey),
                       ),
                     ]),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     _getDescription(),
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: AppColors.textDark,
-                      height: 1.6,
-                    ),
+                    style: AppText.body(),
                   ),
                   const SizedBox(height: 20),
                   Row(
@@ -137,21 +116,13 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     children: [
                       Text(
                         'Recommend',
-                        style: GoogleFonts.poppins(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
-                        ),
+                        style: AppText.section(),
                       ),
                       GestureDetector(
                         onTap: () => MainShell.openTab(context, 1),
                         child: Text(
                           'See All',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppText.label(AppColors.primary),
                         ),
                       ),
                     ],
@@ -183,13 +154,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 margin: const EdgeInsets.only(top: 16, bottom: 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    )
-                  ],
+                  boxShadow: AppShadows.cover,
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
@@ -212,12 +177,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 6,
-                      )
-                    ],
+                    boxShadow: AppShadows.subtle,
                   ),
                   child: const Icon(
                     Icons.arrow_back_ios_new,
@@ -238,17 +198,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 6,
-                      )
-                    ],
+                    boxShadow: AppShadows.subtle,
                   ),
                   child: Icon(
                     isWishlisted ? Icons.favorite : Icons.favorite_border,
                     size: 18,
-                    color: isWishlisted ? Colors.red.shade400 : AppColors.textGrey,
+                    color: isWishlisted ? AppColors.danger : AppColors.textGrey,
                   ),
                 ),
               ),
@@ -281,11 +236,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             '$_quantity',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: AppText.section(),
           ),
         ),
         GestureDetector(
@@ -347,13 +298,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       padding: EdgeInsets.fromLTRB(20, 14, 20, bottomBarPadding(context)),
       decoration: BoxDecoration(
         color: AppColors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, -4),
-          )
-        ],
+        boxShadow: AppShadows.bar,
       ),
       child: Row(
         children: [
@@ -363,18 +308,11 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             children: [
               Text(
                 'Total Amount',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: AppColors.textGrey,
-                ),
+                style: AppText.caption(),
               ),
               Text(
                 _formatPrice(total),
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
+                style: AppText.title(),
               ),
             ],
           ),
@@ -385,10 +323,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             icon: const Icon(Icons.shopping_cart_outlined, size: 18),
             label: Text(
               'Add to Cart',
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppText.button(),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,

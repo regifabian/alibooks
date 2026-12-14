@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
+import '../constants/app_text.dart';
 import '../utils/nav_utils.dart';
 import '../providers/cart_provider.dart';
 import '../models/order_model.dart';
@@ -135,13 +136,7 @@ class _CartScreenState extends State<CartScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.subtle,
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new,
@@ -153,11 +148,7 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                   Text(
                     'My Cart',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.title(),
                   ),
                 ],
               ),
@@ -195,17 +186,13 @@ class _CartScreenState extends State<CartScreen> {
             const SizedBox(height: 24),
             Text(
               'Keranjangmu masih kosong',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
-              ),
+              style: AppText.section(),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               'Belum ada buku yang kamu pilih. Yuk, mulai cari buku yang kamu inginkan di katalog.',
-              style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textGrey, height: 1.6),
+              style: AppText.body(AppColors.textGrey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -224,7 +211,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 child: Text(
                   'Lihat Katalog',
-                  style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+                  style: AppText.button(),
                 ),
               ),
             ),
@@ -246,9 +233,7 @@ class _CartScreenState extends State<CartScreen> {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
-            ],
+            boxShadow: AppShadows.soft,
           ),
           child: Row(
             children: [
@@ -274,11 +259,7 @@ class _CartScreenState extends State<CartScreen> {
                         Expanded(
                           child: Text(
                             item.book.title,
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
-                            ),
+                            style: AppText.bodyStrong(),
                           ),
                         ),
                         // Tombol hapus (X)
@@ -299,7 +280,7 @@ class _CartScreenState extends State<CartScreen> {
                     const SizedBox(height: 2),
                     Text(
                       item.book.author,
-                      style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textGrey),
+                      style: AppText.caption(),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -307,11 +288,7 @@ class _CartScreenState extends State<CartScreen> {
                       children: [
                         Text(
                           _formatPrice(item.book.price),
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textDark,
-                          ),
+                          style: AppText.bodyStrong(),
                         ),
                         // Quantity selector
                         Row(
@@ -333,7 +310,7 @@ class _CartScreenState extends State<CartScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 10),
                               child: Text(
                                 '${item.quantity}',
-                                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                                style: AppText.bodyStrong(),
                               ),
                             ),
                             GestureDetector(
@@ -414,9 +391,7 @@ class _CartScreenState extends State<CartScreen> {
       padding: EdgeInsets.fromLTRB(20, 16, 20, bottomBarPadding(context)),
       decoration: BoxDecoration(
         color: AppColors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, -4)),
-        ],
+        boxShadow: AppShadows.bar,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -425,9 +400,9 @@ class _CartScreenState extends State<CartScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Subtotal',
-                  style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textGrey)),
+                  style: AppText.body(AppColors.textGrey)),
               Text(_formatPrice(state.cartSubtotal),
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+                  style: AppText.label()),
             ],
           ),
           const SizedBox(height: 4),
@@ -435,9 +410,9 @@ class _CartScreenState extends State<CartScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Fee Delivery',
-                  style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textGrey)),
+                  style: AppText.body(AppColors.textGrey)),
               Text(_formatPrice(state.deliveryFee),
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+                  style: AppText.label()),
             ],
           ),
           const Padding(
@@ -448,9 +423,9 @@ class _CartScreenState extends State<CartScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Total Amount',
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                  style: AppText.label()),
               Text(_formatPrice(state.cartTotal),
-                  style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                  style: AppText.section()),
             ],
           ),
           const SizedBox(height: 14),
@@ -474,7 +449,7 @@ class _CartScreenState extends State<CartScreen> {
                     )
                   : Text(
                       'Checkout',
-                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppText.button(),
                     ),
             ),
           ),
